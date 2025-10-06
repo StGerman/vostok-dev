@@ -134,6 +134,21 @@ npm run test:watch
 
 For detailed test documentation, see [__tests__/README.md](./__tests__/README.md).
 
+## Architecture Decision Records (ADRs)
+
+This project documents key architectural decisions in the `docs/adr/` directory:
+
+- [ADR-001: UI Framework Choice](./docs/adr/adr-001-ui-framework-choice.md) - Decision to adopt Shadcn UI + Tailwind CSS for component architecture
+- [ADR-002: Mobile-First Responsive Strategy](./docs/adr/adr-002-mobile-first-responsive-strategy.md) - Sheet navigation for mobile, fixed sidebar for desktop
+- [ADR-003: No Optimistic Updates](./docs/adr/adr-003-no-optimistic-updates.md) - Rely on real-time subscriptions instead of optimistic UI updates
+- [ADR-004: Scope Reduction Decisions](./docs/adr/adr-004-scope-reduction-decisions.md) - Removed search, badges, and delete features for MVP
+- [ADR-005: Test Compatibility Strategy](./docs/adr/adr-005-test-compatibility-strategy.md) - Approach for maintaining existing Jest tests during UI migration
+- [ADR-006: Component Architecture](./docs/adr/adr-006-component-architecture.md) - Structure and patterns for Shadcn-based components
+- [ADR-007: Real-Time Subscription Strategy](./docs/adr/adr-007-real-time-subscription-strategy.md) - Supabase postgres_changes approach vs alternatives
+- [ADR-008: Authentication & Role Management](./docs/adr/adr-008-authentication-role-management.md) - Email-based role detection using plus addressing
+
+These ADRs provide context for technical decisions and can help contributors understand the reasoning behind the current architecture.
+
 ## Authors
 
 - [Supabase](https://supabase.com)
