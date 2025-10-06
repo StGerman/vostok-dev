@@ -212,6 +212,7 @@ SET raw_user_meta_data = jsonb_set(
 ## Related Decisions
 - [ADR-004: Scope Reduction Decisions](./adr-004-scope-reduction-decisions.md) - Simplified from multi-role to admin/user only
 - [ADR-007: Real-Time Subscription Strategy](./adr-007-real-time-subscription-strategy.md) - RLS policies filter real-time events by role
+- [ADR-009: Workspace Context in JWT Claims](./adr-009-workspace-context-in-jwt.md) - Extends JWT claims pattern to include workspace context
 
 ## Future Considerations
 - **Role Hierarchy**: Could add moderator role with `+supamod@` pattern

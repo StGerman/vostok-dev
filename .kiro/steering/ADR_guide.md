@@ -2,36 +2,21 @@
 inclusion: always
 ---
 
-# ADR Guidelines for AI Development
+# Architecture Decision Records (ADR) Guidelines
 
-## When to Create ADRs
+## Mandatory Code Patterns
 
-**Always create when**:
-- Choosing between architectural patterns (state management, data flow)
-- Adding/removing major dependencies (UI libraries, auth systems)
-- Changing core business logic (permissions, real-time updates)
-- Performance vs feature tradeoffs
-
-**Never create for**:
-- Code formatting or naming conventions
-- Minor component refactors
-- Bug fixes without architectural impact
-
-## ADR Structure Requirements
-
-Described in `docs/adr/template.md` file
-
-## Implementation Patterns
-
-### Role Detection (ALWAYS use this pattern)
+### Role Detection (ADR-008)
 ```javascript
+// ALWAYS use this exact pattern
 const isAdmin = user.email?.includes('+supaadmin@');
 const isRegularUser = !isAdmin;
-// NOTE: +supamod@ role is DEPRECATED
+// Remove deprecated +supamod@ if found
 ```
 
-### Real-time Subscriptions (MANDATORY for UI changes)
+### Real-time Updates (ADR-007)
 ```javascript
+// MANDATORY for all UI state changes
 supabase
   .channel('table_changes')
   .on('postgres_changes', { 
@@ -40,40 +25,51 @@ supabase
     table: 'messages' 
   }, handleChange)
   .subscribe();
+
+// NO optimistic updates (ADR-003)
 ```
 
 ### Permission Enforcement
-- Check permissions in UI (hide/disable actions)
-- Enforce in RLS policies (security boundary)
-- Never implement app-level permission checks
+```javascript
+// UI level - hide unauthorized actions
+const canDelete = isAdmin || item.user_id === user.id;
+
+// RLS level - ALWAYS implement in Supabase policies
+// NEVER implement permissions in application code
+```
 
 ## Critical Business Rules
 
-### Channel #1 Protection
-- Channel ID #1 is the public channel - **NEVER allow deletion**
-- Hardcode this protection in both UI and RLS policies
-- Show appropriate error messages when deletion is attempted
+### Channel #1 Protection (NEVER VIOLATE)
+- Channel ID #1 is the default public channel
+- **CANNOT be deleted** under any circumstances
+- Hardcode protection in UI components AND RLS policies
+- Return clear error messages when deletion is attempted
 
-### Data Access Patterns
-- **ALWAYS use RLS policies** - Never implement app-level permission checks
-- **Real-time subscriptions** automatically respect user permissions
-- **JWT claims** determine role - decode token to check permissions
+### Security Requirements
+- **ALWAYS use RLS policies** for data access control
+- **NEVER bypass RLS** with application-level permissions
+- JWT claims determine user role via email pattern matching
+- Real-time subscriptions automatically respect RLS policies
 
-## Code Quality Requirements
+## ADR Creation Guidelines
 
-### Before Creating New ADRs
-- Check if decision impacts >1 day of work to revert
-- Document 2+ alternatives with specific rejection reasons
-- Include measurable validation criteria
-- Add code examples showing implementation
+### When to Create ADRs
+Create for decisions that:
+- Impact multiple components or system boundaries
+- Change technology stack (frameworks, databases, auth)
+- Affect core business logic (permissions, real-time, data flow)
+- Have security or performance implications
+- Require >1 day to reverse
 
-### ADR Maintenance
-- Reference ADRs in code comments: `// See ADR-003 for rationale`
-- Update consequences as learned during implementation
+### ADR Process
+1. Check existing ADRs in `docs/adr/` first
+2. Use template at `docs/adr/template.md`
+3. Document 2+ alternatives with rejection reasons
+4. Include concrete implementation examples
+5. Define measurable success criteria
+
+### Code Documentation
+- Reference ADRs in comments: `// See ADR-003 for rationale`
+- Update ADR consequences during implementation
 - Link related ADRs when making connected decisions
-
-### Anti-Patterns to Avoid
-- Writing ADRs after implementation
-- Using ADRs for code style preferences
-- Skipping alternatives analysis
-- Making decisions without considering rollback strategy
