@@ -110,6 +110,30 @@ We can use these details to provide fine-grained control over what each user can
 - For the full schema refer to [full-schema.sql](./full-schema.sql).
 - For documentation on Role-based Access Control, refer to the [docs](https://supabase.com/docs/guides/auth/custom-claims-and-role-based-access-control-rbac).
 
+## Testing
+
+This project includes basic happy path tests for authentication and chat functionality.
+
+### Running Tests
+
+```bash
+# Install test dependencies
+npm install
+
+# Run all tests
+npm test
+
+# Run tests in watch mode
+npm run test:watch
+```
+
+### Test Coverage
+
+- **Authentication Flow**: Login, signup, validation
+- **Chat Functionality**: Messaging, real-time updates, user interactions
+
+For detailed test documentation, see [__tests__/README.md](./__tests__/README.md).
+
 ## Authors
 
 - [Supabase](https://supabase.com)

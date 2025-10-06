@@ -4,8 +4,9 @@ const MessageInput = ({ onSubmit }) => {
   const [messageText, setMessageText] = useState('')
 
   const submitOnEnter = (event) => {
-    // Watch for enter key
-    if (event.keyCode === 13) {
+    // Watch for enter key (support both modern and legacy)
+    if (event.key === 'Enter' || event.keyCode === 13) {
+      event.preventDefault()
       onSubmit(messageText)
       setMessageText('')
     }
