@@ -1,0 +1,22 @@
+{
+  "enabled": true,
+  "name": "ADR Maintenance & Linking",
+  "description": "Monitors changes to Architecture Decision Records (ADRs), design documents, README, and tech documentation to ensure ADRs are properly maintained and cross-referenced with related documentation",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "docs/adr/**/*.md",
+      "docs/design/**/*.md",
+      "README.md",
+      ".kiro/tech.md",
+      ".kiro/structure.md",
+      ".kiro/product.md",
+      "design_guidelines.md"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Review the changed files and perform the following tasks:\n\n1. **ADR Maintenance**: \n   - If ADR files were modified, verify they follow the standard ADR format (Context, Decision, Consequences, Status)\n   - Ensure ADRs are numbered sequentially\n   - Check that new ADRs reference related existing ADRs\n\n2. **Cross-Linking**:\n   - When design documents change, check if they reference relevant ADRs and suggest adding links if missing\n   - When README.md changes, ensure architectural decisions section links to key ADRs\n   - When tech.md, structure.md, or product.md change, identify if new ADRs should be created to document significant decisions\n   - When design_guidelines.md changes, check if design decisions warrant ADR documentation\n\n3. **Bidirectional Links**:\n   - Ensure ADRs link back to design documents they influence\n   - Verify README architecture section references ADR directory\n   - Check that tech steering documents reference ADRs for major technology choices\n\n4. **Suggestions**:\n   - Propose new ADRs for undocumented architectural decisions found in changed files\n   - Suggest updates to existing ADRs if related documentation has evolved\n   - Recommend consolidating or superseding ADRs if conflicts are detected\n\nOutput a summary of findings and any recommended actions to maintain ADR integrity and documentation linkage."
+  }
+}

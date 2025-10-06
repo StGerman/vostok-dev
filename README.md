@@ -110,6 +110,45 @@ We can use these details to provide fine-grained control over what each user can
 - For the full schema refer to [full-schema.sql](./full-schema.sql).
 - For documentation on Role-based Access Control, refer to the [docs](https://supabase.com/docs/guides/auth/custom-claims-and-role-based-access-control-rbac).
 
+## Testing
+
+This project includes basic happy path tests for authentication and chat functionality.
+
+### Running Tests
+
+```bash
+# Install test dependencies
+npm install
+
+# Run all tests
+npm test
+
+# Run tests in watch mode
+npm run test:watch
+```
+
+### Test Coverage
+
+- **Authentication Flow**: Login, signup, validation
+- **Chat Functionality**: Messaging, real-time updates, user interactions
+
+For detailed test documentation, see [__tests__/README.md](./__tests__/README.md).
+
+## Architecture Decision Records (ADRs)
+
+This project documents key architectural decisions in the `docs/adr/` directory:
+
+- [ADR-001: UI Framework Choice](./docs/adr/adr-001-ui-framework-choice.md) - Decision to adopt Shadcn UI + Tailwind CSS for component architecture
+- [ADR-002: Mobile-First Responsive Strategy](./docs/adr/adr-002-mobile-first-responsive-strategy.md) - Sheet navigation for mobile, fixed sidebar for desktop
+- [ADR-003: No Optimistic Updates](./docs/adr/adr-003-no-optimistic-updates.md) - Rely on real-time subscriptions instead of optimistic UI updates
+- [ADR-004: Scope Reduction Decisions](./docs/adr/adr-004-scope-reduction-decisions.md) - Removed search, badges, and delete features for MVP
+- [ADR-005: Test Compatibility Strategy](./docs/adr/adr-005-test-compatibility-strategy.md) - Approach for maintaining existing Jest tests during UI migration
+- [ADR-006: Component Architecture](./docs/adr/adr-006-component-architecture.md) - Structure and patterns for Shadcn-based components
+- [ADR-007: Real-Time Subscription Strategy](./docs/adr/adr-007-real-time-subscription-strategy.md) - Supabase postgres_changes approach vs alternatives
+- [ADR-008: Authentication & Role Management](./docs/adr/adr-008-authentication-role-management.md) - Email-based role detection using plus addressing
+
+These ADRs provide context for technical decisions and can help contributors understand the reasoning behind the current architecture.
+
 ## Authors
 
 - [Supabase](https://supabase.com)

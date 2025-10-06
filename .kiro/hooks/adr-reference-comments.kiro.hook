@@ -1,0 +1,22 @@
+{
+  "enabled": true,
+  "name": "ADR Reference Comments",
+  "description": "Automatically suggests adding ADR references to code comments when JavaScript, TypeScript, or other code files are modified, following the pattern `// See ADR-XXX for rationale`",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "**/*.js",
+      "**/*.jsx",
+      "**/*.ts",
+      "**/*.tsx",
+      "**/*.sql",
+      "**/*.scss",
+      "**/*.css"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A code file has been modified. Review the changes and suggest adding ADR reference comments where architectural decisions are implemented. Look for:\n\n1. Authentication/authorization logic (reference ADR-008)\n2. Real-time subscription implementations (reference ADR-007) \n3. Component architecture patterns (reference ADR-006)\n4. UI framework usage (reference ADR-001)\n5. Mobile-first responsive implementations (reference ADR-002)\n6. Areas where optimistic updates are avoided (reference ADR-003)\n7. Test compatibility implementations (reference ADR-005)\n8. Scope reduction decisions (reference ADR-004)\n\nFor each relevant section, suggest adding a comment like `// See ADR-XXX for rationale` to help developers understand why specific architectural choices were made. Focus on areas where the code implements decisions documented in the ADRs."
+  }
+}

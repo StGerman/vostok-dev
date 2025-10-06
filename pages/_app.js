@@ -4,6 +4,7 @@ import { useRouter } from 'next/router'
 import UserContext from 'lib/UserContext'
 import { supabase } from 'lib/Store'
 import { jwtDecode } from 'jwt-decode'
+import { Toaster } from '~/components/ui/toaster'
 
 export default function SupabaseSlackClone({ Component, pageProps }) {
   const [userLoaded, setUserLoaded] = useState(false)
@@ -59,6 +60,7 @@ export default function SupabaseSlackClone({ Component, pageProps }) {
       }}
     >
       <Component {...pageProps} />
+      <Toaster />
     </UserContext.Provider>
   )
 }

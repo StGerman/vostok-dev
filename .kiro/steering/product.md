@@ -52,7 +52,7 @@ const isRegularUser = !isAdmin;
 ### Real-time Implementation
 - **MANDATORY**: All user-facing changes must have real-time updates
 - Use Supabase subscriptions for live data sync
-- Implement optimistic updates for better UX
+- **NO optimistic updates** - rely on real-time subscriptions (see ADR-003)
 
 ### Permission Enforcement
 - Check permissions in UI (hide/disable actions)
