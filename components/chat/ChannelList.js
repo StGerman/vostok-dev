@@ -10,7 +10,8 @@ export default function ChannelList({ channels, activeChannelId, onChannelSelect
             key={channel.id}
             channel={channel}
             isActive={channel.id === activeChannelId}
-            onSelect={() => onChannelSelect(channel.id)}
+            // See ADR-012 for slug-based routing - pass slug instead of ID
+            onSelect={() => onChannelSelect(channel.slug)}
           />
         ))}
       </div>

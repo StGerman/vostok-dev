@@ -147,6 +147,9 @@ This project documents key architectural decisions in the `docs/adr/` directory:
 - [ADR-007: Real-Time Subscription Strategy](./docs/adr/adr-007-real-time-subscription-strategy.md) - Supabase postgres_changes approach vs alternatives
 - [ADR-008: Authentication & Role Management](./docs/adr/adr-008-authentication-role-management.md) - Email-based role detection using plus addressing
 - [ADR-009: Workspace Context in JWT Claims](./docs/adr/adr-009-workspace-context-in-jwt.md) - Storing workspace context in JWT for RLS policy performance
+- [ADR-010: Workspace Initialization Strategy](./docs/adr/adr-010-workspace-initialization-strategy.md) - Auto-creating default channels and welcome messages for new workspaces
+- [ADR-011: Authentication Form Simplification](./docs/adr/adr-011-authentication-form-simplification.md) - Replacing complex state machine with single loading state + React Hook Form
+- [ADR-012: Slug-Based Channel Routing](./docs/adr/adr-012-slug-based-channel-routing.md) - Migration from ID-based to slug-based channel URLs for deployment safety
 
 These ADRs provide context for technical decisions and can help contributors understand the reasoning behind the current architecture.
 

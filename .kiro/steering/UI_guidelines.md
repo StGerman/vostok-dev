@@ -158,3 +158,69 @@ Before any UI changes:
 - [ ] Real-time updates function
 - [ ] Mobile responsive design
 - [ ] Animations are smooth (60fps)
+
+## Layout Specifications
+
+**Container:**
+- Full viewport height with vertical centering
+- Horizontal padding: `p-4` (16px) for mobile breathing room
+- Max width: `max-w-md` (448px) - proven optimal for form readability
+
+**Card Component:**
+- Full width on mobile: `w-full`
+- Constrained on desktop: `max-w-md`
+- Default Shadcn card styling (no overrides)
+- Natural shadow and border radius from defaults
+
+**Spacing:**
+- Card padding: Shadcn defaults (no override needed)
+
+**Field Requirements:**
+- Always pair `Label` with `Input` (accessibility)
+- Use semantic `htmlFor` and `id` matching
+- Include `autoComplete` attributes (browser convenience)
+- Error messages use `text-destructive` color (Shadcn default red)
+- Placeholder text is hint, not instruction
+
+**Button Specifications:**
+- Full width: `w-full` (mobile-friendly tap targets)
+- Primary action: `variant="default"` (implied if omitted)
+- Secondary action: `variant="outline"` (visual hierarchy)
+- Spacing between: `space-y-3` (12px)
+- Loading state: Loader2 icon + text, NOT just spinner
+- Disabled state: Automatic via Shadcn (no custom styling)
+
+**Alert Guidelines:**
+- Use sparingly - don't clutter the form
+- Icons are optional but helpful for scanning
+- `variant="destructive"` for errors only
+- Default variant for success/info
+- Keep messages concise - one sentence preferred
+
+### Typography Scale (Shadcn Defaults)
+
+**DO NOT OVERRIDE - Use as-is:**
+- Card title: Default Shadcn CardTitle styling
+- Card description: Default CardDescription (muted color)
+- Form labels: Default Label component
+- Input text: Default Input component
+- Error messages: `text-sm text-destructive`
+- Helper text: `text-sm text-muted-foreground`
+
+### Responsive Behavior
+
+**No breakpoint-specific styling needed** - Tailwind's responsive utilities handle it
+
+### Color Usage (Defaults Only)
+
+**Allowed Shadcn colors:**
+- `text-destructive` - Error messages
+- `text-muted-foreground` - Helper text, descriptions
+- Default text color - Everything else
+
+**DO NOT use:**
+- Custom hex colors
+- Custom CSS variables
+- Tailwind color palette directly (blue-500, red-600, etc)
+- Gradient backgrounds
+- Custom shadows

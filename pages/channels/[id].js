@@ -13,11 +13,9 @@ const ChannelsPage = () => {
   const { user, signOut } = useContext(UserContext)
 
   // Else load up the page
-  const { id: channelId } = router.query
-  // Convert channelId to number for proper comparison in useStore
-  const numericChannelId = channelId ? parseInt(channelId, 10) : null
-  // See ADR-007 for real-time subscription strategy - useStore manages Supabase subscriptions
-  const { messages, channels } = useStore({ channelId: numericChannelId })
+  const { id: channelSlugOrId } = router.query
+  // See ADR-012 for slug-based routing - support both slug and ID for backward compatibility
+  const { messages, channels } = useStore({ channelSlugOrId })
 
   // See ADR-004 for scope reduction - simple prompt-based channel creation (no complex UI)
   const newChannel = async () => {
@@ -38,26 +36,33 @@ const ChannelsPage = () => {
   }
 
   // See ADR-002 for mobile-first responsive strategy - channel selection closes mobile Sheet
-  const handleChannelSelect = (channelId) => {
-    router.push(`/channels/${channelId}`)
+  // See ADR-012 for slug-based routing - use channel slug instead of ID
+  const handleChannelSelect = (channelSlug) => {
+    router.push(`/channels/${channelSlug}`)
   }
 
+  // Find current channel by slug or ID (for backward compatibility)
+  const currentChannel = channels.find(channel => 
+    channel.slug === channelSlugOrId || channel.id === parseInt(channelSlugOrId, 10)
+  )
+  
   // See ADR-004 for scope reduction - redirect to public channel when current channel is deleted
+  // See ADR-012 for slug-based routing - redirect to /channels/general instead of /channels/1
   useEffect(() => {
-    if (numericChannelId && !channels.some((channel) => channel.id === numericChannelId)) {
-      router.push('/channels/1')
+    if (channelSlugOrId && channels.length > 0 && !currentChannel) {
+      router.push('/channels/general')
     }
-  }, [channels, numericChannelId])
+  }, [channels, channelSlugOrId, currentChannel, router])
 
   // Get current channel name for empty state
-  const currentChannel = channels.find(channel => channel.id === numericChannelId)
   const channelName = currentChannel?.slug || 'Channel'
+  const currentChannelId = currentChannel?.id
 
   // See ADR-006 for component architecture - atomic design with clear prop boundaries
   return (
     <ChatLayout
       channels={channels}
-      activeChannelId={numericChannelId}
+      activeChannelId={currentChannelId}
       user={user}
       onLogout={signOut}
       onNewChannel={newChannel}
@@ -67,7 +72,7 @@ const ChannelsPage = () => {
         {/* See ADR-005 for test compatibility - MessageList replaces Message component */}
         <MessageList messages={messages} channelName={channelName} />
         {/* See ADR-003 for no optimistic updates - MessageInput relies on real-time subscriptions */}
-        <MessageInput onSubmit={async (text) => addMessage(text, numericChannelId, user.id)} />
+        <MessageInput onSubmit={async (text) => addMessage(text, currentChannelId, user.id)} />
       </div>
     </ChatLayout>
   )

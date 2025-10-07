@@ -64,4 +64,5 @@ We will use Shadcn UI components with default styling only, following the "ship 
 - Leverage Tailwind utility classes for spacing/layout only
 
 ## Related Documentation
-- [Design Guidelines](../../.kiro/steering/design_guidelines.md) - Detailed implementation patterns and component usage rules
+- [UI Guidelines](../../.kiro/steering/UI_guidelines.md) - Detailed implementation patterns and component usage rules
+- [Shadcn Auth UI Spec](../../.kiro/specs/shadcn-auth-ui/) - Specific implementation for authentication form migration

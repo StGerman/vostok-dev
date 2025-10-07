@@ -1,7 +1,7 @@
 {
   "enabled": true,
   "name": "ADR Reference Comments",
-  "description": "Automatically suggests adding ADR references to code comments when JavaScript, TypeScript, or other code files are modified, following the pattern `// See ADR-XXX for rationale`",
+  "description": "- Automatically suggests adding ADR references to code comments when JavaScript, TypeScript, or other code files are modified, following the pattern `// See ADR-XXX for rationale` \n- Use @adr for tagging the jest tests  ",
   "version": "1",
   "when": {
     "type": "userTriggered",

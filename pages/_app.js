@@ -28,8 +28,8 @@ export default function SupabaseSlackClone({ Component, pageProps }) {
       setUser(currentUser ?? null)
       setUserLoaded(!!currentUser)
       if (currentUser) {
-        // Default to channel #1 (protected channel - see product.md business rules)
-        router.push('/channels/[id]', '/channels/1')
+        // See ADR-012 for slug-based routing - redirect to /channels/general instead of /channels/1
+        router.push('/channels/general')
       }
     }
 

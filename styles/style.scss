@@ -96,3 +96,29 @@ body,
     @apply bg-background text-foreground;
   }
 }
+
+/* Decorative radial gradient background for login page */
+#main {
+  --pattern-size: 141px;
+  --pattern-color-1: hsl(var(--primary));
+  --pattern-color-2: hsl(var(--muted));
+  --pattern-gradient:
+    var(--pattern-color-1) 0% 5%,
+    var(--pattern-color-2) 6% 15%,
+    var(--pattern-color-1) 16% 25%,
+    var(--pattern-color-2) 26% 35%,
+    var(--pattern-color-1) 36% 45%,
+    var(--pattern-color-2) 46% 55%,
+    var(--pattern-color-1) 56% 65%,
+    var(--pattern-color-2) 66% 75%,
+    var(--pattern-color-1) 76% 85%,
+    var(--pattern-color-2) 86% 95%,
+    transparent 96%;
+
+  background:
+    radial-gradient(50% 50% at 100% 0, var(--pattern-gradient)),
+    radial-gradient(50% 50% at 0 100%, var(--pattern-gradient)),
+    radial-gradient(50% 50%, var(--pattern-gradient)),
+    radial-gradient(50% 50%, var(--pattern-gradient)) calc(var(--pattern-size) / 2) calc(var(--pattern-size) / 2) var(--pattern-color-1);
+  background-size: var(--pattern-size) var(--pattern-size);
+}

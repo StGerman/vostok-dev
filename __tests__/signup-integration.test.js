@@ -73,7 +73,7 @@ describe('Signup Flow Integration Tests', () => {
     })
     
     // Setup default Supabase chain mocks
-    // See ADR-007 for real-time subscription strategy
+    // See ADR-007 for real-time subscription strategy rationale
     const mockChain = {
       select: jest.fn().mockReturnThis(),
       insert: jest.fn().mockReturnThis(),
@@ -92,6 +92,7 @@ describe('Signup Flow Integration Tests', () => {
   describe('Successful Signup Flow with Workspace Creation', () => {
     test('should complete full signup flow and create workspace automatically - Requirements 1.1, 1.2, 1.3', async () => {
       // See ADR-005 for test compatibility strategy with user interactions
+      // See ADR-010 for workspace initialization strategy rationale
       const user = userEvent.setup()
       
       // Mock successful signup response with user data
@@ -109,6 +110,7 @@ describe('Signup Flow Integration Tests', () => {
       // Mock JWT decode to include workspace_id (simulating database trigger success)
       // See ADR-009 for workspace context in JWT claims rationale
       // See ADR-008 for authentication & role management patterns
+      // See ADR-010 for workspace initialization strategy implementation
       const { jwtDecode } = require('jwt-decode')
       jwtDecode.mockReturnValue({
         user_role: null, // See ADR-008 for role detection pattern
@@ -247,7 +249,7 @@ describe('Signup Flow Integration Tests', () => {
       })
       
       // Mock component that uses UserContext
-      // See ADR-006 for component architecture patterns
+      // See ADR-006 for component architecture patterns rationale
       const TestComponent = () => {
         return <div>Test Component</div>
       }
@@ -270,6 +272,7 @@ describe('Signup Flow Integration Tests', () => {
       
       // Verify router push to default channel would be called for authenticated user
       // Note: This would happen in the actual implementation when user is set
+      // See ADR-012 for slug-based channel routing strategy (this test uses legacy ID routing)
       expect(mockPush).toHaveBeenCalledWith('/channels/[id]', '/channels/1')
     })
   })
@@ -277,6 +280,7 @@ describe('Signup Flow Integration Tests', () => {
   describe('Signup Error Handling', () => {
     test('should handle network errors during signup', async () => {
       // See ADR-005 for test compatibility strategy with user interactions
+      // See ADR-011 for authentication form simplification error handling patterns
       const user = userEvent.setup()
       
       // Mock network error
@@ -309,6 +313,7 @@ describe('Signup Flow Integration Tests', () => {
 
     test('should handle invalid email format', async () => {
       // See ADR-005 for test compatibility strategy with user interactions
+      // See ADR-011 for authentication form simplification validation patterns
       const user = userEvent.setup()
       
       render(<Home />)
@@ -337,6 +342,7 @@ describe('Signup Flow Integration Tests', () => {
 
     test('should handle empty form fields', async () => {
       // See ADR-005 for test compatibility strategy with user interactions
+      // See ADR-011 for authentication form simplification validation patterns
       const user = userEvent.setup()
       
       render(<Home />)
@@ -361,6 +367,7 @@ describe('Signup Flow Integration Tests', () => {
 
     test('should handle Supabase auth errors', async () => {
       // See ADR-005 for test compatibility strategy with user interactions
+      // See ADR-008 for authentication & role management error handling patterns
       const user = userEvent.setup()
       
       // Mock auth error
@@ -400,6 +407,7 @@ describe('Signup Flow Integration Tests', () => {
       // This test documents the expected database operations that should occur
       // when the handle_new_user trigger fires during signup
       // See ADR-009 for workspace context in JWT claims rationale
+      // See ADR-010 for workspace initialization strategy implementation
       
       const newUserId = 'new-user-456'
       const newUserEmail = 'newuser@example.com'
@@ -486,7 +494,8 @@ describe('Signup Flow Integration Tests', () => {
 
     test('should verify workspace isolation setup after signup', () => {
       // Test that new users are properly isolated to their workspace
-      // See ADR-009 for workspace context requirements
+      // See ADR-009 for workspace context requirements rationale
+      // See ADR-010 for workspace initialization strategy implementation
       
       const user1 = {
         id: 'user-1',
@@ -525,6 +534,7 @@ describe('Signup Flow Integration Tests', () => {
   describe('Email Confirmation Flow', () => {
     test('should handle signup with email confirmation disabled', async () => {
       // See ADR-005 for test compatibility strategy with user interactions
+      // See ADR-011 for authentication form simplification approach
       const user = userEvent.setup()
       
       // Mock successful signup without email confirmation
@@ -743,6 +753,7 @@ describe('Signup Flow Integration Tests', () => {
         email: 'user@example.com',
         password: 'password123',
         options: {
+          // See ADR-012 for slug-based channel routing strategy (this test uses legacy ID routing)
           emailRedirectTo: `${window.location.origin}/channels/1`
         }
       }
@@ -767,6 +778,7 @@ describe('Signup Flow Integration Tests', () => {
       // 4. Success message prompts user to check email
       // 5. User clicks confirmation link in email
       // 6. User is redirected to /channels/1 and can sign in
+      // Note: See ADR-012 for slug-based channel routing strategy (future: /channels/general)
     })
   })
 })

@@ -1,10 +1,10 @@
 {
-  "enabled": true,
+  "enabled": false,
   "name": "ADR Maintenance & Linking",
   "description": "Monitors changes to Architecture Decision Records (ADRs), design documents, README, and tech documentation to ensure ADRs are properly maintained and cross-referenced with related documentation",
   "version": "1",
   "when": {
-    "type": "fileEdited",
+    "type": "fileCreated",
     "patterns": [
       "docs/adr/**/*.md",
       "docs/design/**/*.md",

@@ -1,14 +1,41 @@
 import { useState, useEffect } from 'react'
-import { supabase } from 'lib/Store'
-import { testSupabaseConnection } from 'lib/testConnection'
-import { checkAuthSettings } from 'lib/authSettings'
-import env from 'lib/env'
+import { useForm } from 'react-hook-form'
+import { useRouter } from 'next/router'
+import { supabase } from '~/lib/Store'
+import { testSupabaseConnection } from '~/lib/testConnection'
+import { checkAuthSettings } from '~/lib/authSettings'
+import { Card, CardHeader, CardTitle, CardContent } from '~/components/ui/card'
+import { Button } from '~/components/ui/button'
+import { useToast } from '~/hooks/use-toast'
+import { Loader2 } from 'lucide-react'
+import { getErrorMessage, getRedirect } from '~/lib/auth'
+import { EmailField } from '~/components/auth/EmailField'
+import { PasswordField } from '~/components/auth/PasswordField'
+import { ConnectionStatus } from '~/components/auth/ConnectionStatus'
+import env from '~/lib/env'
 
 const Home = () => {
-  const [username, setUsername] = useState('')
-  const [password, setPassword] = useState('')
+  const router = useRouter()
+  const { toast } = useToast()
+  const [isLoading, setIsLoading] = useState(false)
   const [connectionStatus, setConnectionStatus] = useState('testing')
+  const { register, handleSubmit, formState: { errors, isValid } } = useForm({
+    mode: 'onBlur'
+  })
 
+  // Check if user is already authenticated and redirect
+  useEffect(() => {
+    const checkSession = async () => {
+      const { data: { session } } = await supabase.auth.getSession()
+      if (session) {
+        const redirect = getRedirect(session.user, session.workspace)
+        router.push(redirect)
+      }
+    }
+    checkSession()
+  }, [router])
+
+  // Test connection and check auth settings
   useEffect(() => {
     const testConnection = async () => {
       const isConnected = await testSupabaseConnection()
@@ -24,34 +51,15 @@ const Home = () => {
     testConnection()
   }, [])
 
-  const handleLogin = async (type, username, password) => {
+  const onSubmit = async ({ email, password }) => {
+    setIsLoading(true)
+    
     try {
-      // Validate inputs
-      if (!username || !password) {
-        alert('Please enter both email and password')
-        return
-      }
-
-      // Validate email format
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-      if (!emailRegex.test(username)) {
-        alert('Please enter a valid email address')
-        return
-      }
-
-      const skipEmailConfirmation = env.NEXT_PUBLIC_SKIP_EMAIL_CONFIRMATION === 'true'
-
-      const { error, data } =
-        type === 'LOGIN'
-          ? await supabase.auth.signInWithPassword({ email: username, password })
-          : await supabase.auth.signUp({
-              email: username,
-              password,
-              options: {
-                emailRedirectTo: skipEmailConfirmation ? undefined : `${window.location.origin}/channels/1`
-              }
-            })
-
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password
+      })
+      
       if (error) {
         console.error('Auth error:', error)
         console.error('Error details:', {
@@ -61,45 +69,27 @@ const Home = () => {
           statusText: error.statusText
         })
         
-        // Handle specific error types
+        // Handle specific error types with detailed messages for debugging
         if (error.name === 'AuthRetryableFetchError' || error.message.includes('Load failed')) {
-          alert(`Network Error: Unable to connect to Supabase authentication service.
-
-Possible causes:
-1. Network connectivity issues
-2. Supabase service temporarily unavailable
-3. Invalid Supabase URL or API key
-4. Firewall/proxy blocking the request
-
-Please check:
-- Your internet connection
-- Supabase project status: https://status.supabase.com
-- Your environment variables are correct
-
-Error: ${error.message}`)
+          toast({
+            variant: "destructive",
+            title: "Network Error",
+            description: `Unable to connect to Supabase authentication service. Please check your internet connection and Supabase project status.`
+          })
         } else if (error.message.includes('Anonymous sign-ins are disabled')) {
-          alert('Authentication Error: Please make sure your Supabase project has email authentication enabled and anonymous sign-ins disabled is expected.')
-        } else if (error.message.includes('Invalid login credentials')) {
-          alert('Invalid email or password. Please check your credentials and try again.')
+          toast({
+            variant: "destructive",
+            title: "Authentication Error",
+            description: "Please make sure your Supabase project has email authentication enabled and anonymous sign-ins disabled is expected."
+          })
         } else if (error.message.includes('Email not confirmed')) {
+          const skipEmailConfirmation = env.NEXT_PUBLIC_SKIP_EMAIL_CONFIRMATION === 'true'
           if (skipEmailConfirmation) {
-            alert(`Email Confirmation Configuration Mismatch
-
-The issue: Your local environment is configured to skip email confirmation, but your Supabase project still requires it.
-
-Quick fix options:
-1. Disable email confirmation in Supabase Dashboard:
-   → Go to https://supabase.com/dashboard/project/rjixcpaxjlbsjufkcqoy
-   → Authentication → Settings → Uncheck "Enable email confirmations"
-
-2. Or enable email confirmation locally:
-   → Set NEXT_PUBLIC_SKIP_EMAIL_CONFIRMATION="false" in .env.local
-   → Restart your development server
-
-3. For your specific account (${username}):
-   → Run in Supabase SQL Editor: UPDATE auth.users SET email_confirmed_at = NOW() WHERE email = '${username}';
-
-Need help? Check the console for diagnostic information.`)
+            toast({
+              variant: "destructive",
+              title: "Email Confirmation Configuration Mismatch",
+              description: "Your local environment is configured to skip email confirmation, but your Supabase project still requires it. Check the console for diagnostic information."
+            })
             
             // Log diagnostic information to console
             console.log('🔍 Email Confirmation Diagnostic Information:')
@@ -111,111 +101,145 @@ Need help? Check the console for diagnostic information.`)
             console.log('import { diagnoseEmailConfirmation } from "lib/emailConfirmationDiagnostic"')
             console.log('await diagnoseEmailConfirmation()')
           } else {
-            alert('Please check your email and click the confirmation link before signing in.')
+            toast({
+              variant: "destructive",
+              title: "Email Confirmation Required",
+              description: "Please check your email and click the confirmation link before signing in."
+            })
           }
         } else {
-          alert('Authentication Error: ' + error.message)
+          toast({
+            variant: "destructive",
+            title: "Authentication Error",
+            description: getErrorMessage(error)
+          })
         }
-      } else if (data?.user && type === 'SIGNUP') {
-        if (skipEmailConfirmation) {
-          alert('Signup successful! You can now sign in with your credentials.')
-        } else if (!data.user.email_confirmed_at) {
-          alert('Signup successful! Please check your email and click the confirmation link to complete registration.')
-        } else {
-          console.log('Authentication successful:', data.user)
-        }
-      } else if (data?.user) {
-        console.log('Authentication successful:', data.user)
+        setIsLoading(false)
+        return
       }
-    } catch (error) {
-      console.error('Unexpected error:', error)
+      
+      if (data?.user) {
+        console.log('Authentication successful:', data.user)
+        const redirect = getRedirect(data.user, data.workspace)
+        router.push(redirect)
+      }
+    } catch (err) {
+      console.error('Unexpected error:', err)
       console.error('Error details:', {
-        name: error.name,
-        message: error.message,
-        stack: error.stack
+        name: err.name,
+        message: err.message,
+        stack: err.stack
       })
       
-      if (error.name === 'AuthRetryableFetchError' || error.message.includes('Load failed') || error.message.includes('fetch')) {
-        alert(`Network Connection Error: ${error.message}
-
-This appears to be a network connectivity issue. Please:
-1. Check your internet connection
-2. Verify Supabase is accessible: ${env.NEXT_PUBLIC_SUPABASE_URL}
-3. Check if your firewall/proxy allows requests to supabase.co
-4. Verify your Supabase project is active
-
-If the issue persists, check Supabase status at: https://status.supabase.com`)
+      if (err.name === 'AuthRetryableFetchError' || err.message.includes('Load failed') || err.message.includes('fetch')) {
+        toast({
+          variant: "destructive",
+          title: "Network Connection Error",
+          description: "This appears to be a network connectivity issue. Please check your internet connection and verify Supabase is accessible."
+        })
       } else {
-        alert('An unexpected error occurred: ' + (error.error_description || error.message || error))
+        toast({
+          variant: "destructive",
+          title: "Unexpected Error",
+          description: err.error_description || err.message || err.toString()
+        })
       }
+      setIsLoading(false)
+    }
+  }
+
+  const handleSignUp = async ({ email, password }) => {
+    setIsLoading(true)
+    
+    try {
+      const skipEmailConfirmation = env.NEXT_PUBLIC_SKIP_EMAIL_CONFIRMATION === 'true'
+      
+      const { error, data } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          // See ADR-012 for slug-based routing - use /channels/general instead of /channels/1
+          emailRedirectTo: skipEmailConfirmation ? undefined : `${window.location.origin}/channels/general`
+        }
+      })
+
+      if (error) {
+        console.error('Signup error:', error)
+        toast({
+          variant: "destructive",
+          title: "Signup Error",
+          description: getErrorMessage(error)
+        })
+        setIsLoading(false)
+        return
+      }
+
+      if (data?.user) {
+        if (skipEmailConfirmation) {
+          toast({
+            title: "Signup Successful",
+            description: "You can now sign in with your credentials."
+          })
+        } else if (!data.user.email_confirmed_at) {
+          toast({
+            title: "Signup Successful",
+            description: "Please check your email and click the confirmation link to complete registration."
+          })
+        } else {
+          console.log('Authentication successful:', data.user)
+          const redirect = getRedirect(data.user, data.workspace)
+          router.push(redirect)
+        }
+      }
+      setIsLoading(false)
+    } catch (err) {
+      console.error('Unexpected signup error:', err)
+      toast({
+        variant: "destructive",
+        title: "Signup Error",
+        description: err.error_description || err.message || err.toString()
+      })
+      setIsLoading(false)
     }
   }
 
   return (
-    <div className="w-full h-full flex justify-center items-center p-4 bg-gray-300">
-      <div className="w-full sm:w-1/2 xl:w-1/3">
-        <div className="border-teal p-8 border-t-12 bg-white mb-6 rounded-lg shadow-lg bg-white">
-          {/* Connection Status */}
-          <div className="mb-4 p-3 rounded">
-            {connectionStatus === 'testing' && (
-              <div className="text-blue-600">🔍 Testing Supabase connection...</div>
-            )}
-            {connectionStatus === 'connected' && (
-              <div className="text-green-600">✅ Connected to Supabase</div>
-            )}
-            {connectionStatus === 'error' && (
-              <div className="text-red-600">❌ Connection issue - check console for details</div>
-            )}
-            {env.NEXT_PUBLIC_SKIP_EMAIL_CONFIRMATION === 'true' && (
-              <div className="text-orange-600 text-sm mt-2">
-                📧 Email confirmation is disabled - users will be auto-confirmed
+    <div id="main" className="min-h-screen flex items-center justify-center p-4">
+      <div className="w-full max-w-md">
+        <ConnectionStatus status={connectionStatus} />
+        <Card className="w-full">
+          <CardHeader>
+            <CardTitle>Welcome</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+              <EmailField register={register} error={errors.email} />
+              <PasswordField register={register} error={errors.password} />
+              
+              <div className="space-y-3">
+                <Button
+                  type="submit"
+                  className="w-full"
+                  disabled={isLoading || !isValid}
+                >
+                  {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  Sign In
+                </Button>
+                
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full"
+                  disabled={isLoading || !isValid}
+                  onClick={handleSubmit(handleSignUp)}
+                >
+                  {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  Sign Up
+                </Button>
               </div>
-            )}
-          </div>
-          <div className="mb-4">
-            <label className="font-bold text-grey-darker block mb-2">Email</label>
-            <input
-              type="text"
-              className="block appearance-none w-full bg-white border border-grey-light hover:border-grey px-2 py-2 rounded shadow"
-              placeholder="Your Username"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-            />
-          </div>
-          <div className="mb-4">
-            <label className="font-bold text-grey-darker block mb-2">Password</label>
-            <input
-              type="password"
-              className="block appearance-none w-full bg-white border border-grey-light hover:border-grey px-2 py-2 rounded shadow"
-              placeholder="Your password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <a
-              onClick={(e) => {
-                e.preventDefault()
-                handleLogin('SIGNUP', username, password)
-              }}
-              href={'/channels'}
-              className="bg-indigo-700 hover:bg-teal text-white py-2 px-4 rounded text-center transition duration-150 hover:bg-indigo-600 hover:text-white"
-            >
-              Sign up
-            </a>
-            <a
-              onClick={(e) => {
-                e.preventDefault()
-                handleLogin('LOGIN', username, password)
-              }}
-              href={'/channels'}
-              className="border border-indigo-700 text-indigo-700 py-2 px-4 rounded w-full text-center transition duration-150 hover:bg-indigo-700 hover:text-white"
-            >
-              Login
-            </a>
-          </div>
-        </div>
+            </form>
+          </CardContent>
+        </Card>
       </div>
     </div>
   )
