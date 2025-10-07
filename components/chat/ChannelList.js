@@ -1,5 +1,5 @@
-import { ScrollArea } from '~/components/ui/scroll-area'
-import ChannelButton from './ChannelButton'
+import { ScrollArea } from "~/components/ui/scroll-area";
+import ChannelButton from "./ChannelButton";
 
 export default function ChannelList({ channels, activeChannelId, onChannelSelect }) {
   return (
@@ -16,5 +16,5 @@ export default function ChannelList({ channels, activeChannelId, onChannelSelect
         ))}
       </div>
     </ScrollArea>
-  )
+  );
 }

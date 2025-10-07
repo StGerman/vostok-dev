@@ -1,9 +1,11 @@
 # ADR-012: Slug-Based Channel Routing Strategy
 
 ## Status
+
 Accepted
 
 ## Context
+
 The current system uses database ID-based routing for channels (`/channels/1`, `/channels/2`). This creates deployment brittleness because:
 
 1. **Database ID Dependency**: URLs break when database is reset or migrated
@@ -14,11 +16,13 @@ The current system uses database ID-based routing for channels (`/channels/1`, `
 The authentication system needs a reliable redirect target that works consistently across all environments.
 
 ## Decision
+
 We will migrate from ID-based channel routing to slug-based routing using deterministic, human-readable channel slugs.
 
 ## Rationale
 
 ### Chosen: Slug-Based Routing (`/channels/general`)
+
 - **Deployment Safety**: URLs work consistently across environments
 - **User Experience**: Memorable, descriptive URLs (`/channels/general` vs `/channels/1`)
 - **SEO Benefits**: Semantic URLs improve search engine understanding
@@ -28,17 +32,20 @@ We will migrate from ID-based channel routing to slug-based routing using determ
 ### Rejected Alternatives
 
 **Keep ID-Based Routing**
+
 - ❌ **Deployment Brittleness**: URLs break across environment resets
 - ❌ **Poor UX**: Non-descriptive URLs confuse users
 - ❌ **Environment Coupling**: Different IDs in dev/staging/production
 - ❌ **Redirect Complexity**: Cannot guarantee stable redirect targets
 
 **UUID-Based Routing**
+
 - ❌ **Poor UX**: Long, unreadable URLs
 - ❌ **No Semantic Value**: UUIDs provide no context to users
 - ❌ **Memorability**: Impossible for users to remember or share
 
 **Hybrid ID + Slug**
+
 - ❌ **Complexity**: Need to maintain both systems
 - ❌ **Migration Overhead**: Double the routing logic
 - ❌ **Inconsistency**: Mixed URL patterns confuse users
@@ -46,9 +53,10 @@ We will migrate from ID-based channel routing to slug-based routing using determ
 ## Implementation Details
 
 ### Slug Format Requirements
+
 ```javascript
 // Validation regex
-const SLUG_PATTERN = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/
+const SLUG_PATTERN = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/;
 
 // Format rules:
 // - Lowercase alphanumeric + hyphens only
@@ -58,68 +66,65 @@ const SLUG_PATTERN = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/
 ```
 
 ### Reserved Slugs
+
 ```javascript
-const RESERVED_SLUGS = [
-  'new', 'create', 'settings', 'edit', 'admin', 
-  'api', 'join', 'invite', 'search'
-]
+const RESERVED_SLUGS = ["new", "create", "settings", "edit", "admin", "api", "join", "invite", "search"];
 // Prevents conflicts with application routes
 ```
 
 ### Workspace Scoping Strategy
+
 ```javascript
 // Slug uniqueness per workspace
 // Global uniqueness if no workspace context
 const isSlugAvailable = (slug, workspaceId) => {
-  return !channels.some(c => 
-    c.slug === slug && c.workspace_id === workspaceId
-  )
-}
+  return !channels.some(c => c.slug === slug && c.workspace_id === workspaceId);
+};
 
 // Conflict resolution
 const resolveSlugConflict = (baseSlug, workspaceId) => {
-  let counter = 1
-  let candidateSlug = baseSlug
-  
+  let counter = 1;
+  let candidateSlug = baseSlug;
+
   while (!isSlugAvailable(candidateSlug, workspaceId)) {
-    candidateSlug = `${baseSlug}-${counter}`
-    counter++
+    candidateSlug = `${baseSlug}-${counter}`;
+    counter++;
   }
-  
-  return candidateSlug
-}
+
+  return candidateSlug;
+};
 ```
 
 ### Default Channel Strategy
+
 ```javascript
 // Guaranteed default channels via workspace initialization
 const DEFAULT_CHANNELS = [
-  { slug: 'general', name: 'General' },      // Primary default
-  { slug: 'random', name: 'Random' },       // Secondary fallback  
-  { slug: 'announcements', name: 'Announcements' } // Tertiary fallback
-]
+  { slug: "general", name: "General" }, // Primary default
+  { slug: "random", name: "Random" }, // Secondary fallback
+  { slug: "announcements", name: "Announcements" }, // Tertiary fallback
+];
 
 // Redirect fallback logic
 const getChannelRedirect = (user, workspace) => {
-  return user.lastVisitedChannel?.slug
-    || workspace.defaultChannel?.slug
-    || 'general' // Guaranteed to exist via seeding
-}
+  return user.lastVisitedChannel?.slug || workspace.defaultChannel?.slug || "general"; // Guaranteed to exist via seeding
+};
 ```
 
 ## Migration Strategy
 
 ### Phase 1: Add Slug Column (Non-Breaking)
+
 ```sql
 -- Add slug column with unique constraint
 ALTER TABLE channels ADD COLUMN slug VARCHAR(64);
-CREATE UNIQUE INDEX channels_workspace_slug_idx 
+CREATE UNIQUE INDEX channels_workspace_slug_idx
   ON channels(workspace_id, slug);
 
 -- Populate slugs for existing channels
 UPDATE channels SET slug = CASE
   WHEN name = 'general' THEN 'general'
-  WHEN name = 'random' THEN 'random'  
+  WHEN name = 'random' THEN 'random'
   WHEN name = 'announcements' THEN 'announcements'
   ELSE lower(regexp_replace(name, '[^a-z0-9]+', '-', 'g'))
 END;
@@ -129,33 +134,35 @@ ALTER TABLE channels ALTER COLUMN slug SET NOT NULL;
 ```
 
 ### Phase 2: Dual Routing Support
+
 ```javascript
 // Support both ID and slug routes during transition
 // pages/channels/[idOrSlug].js
 export async function getServerSideProps({ params }) {
-  const { idOrSlug } = params
-  
+  const { idOrSlug } = params;
+
   // Try slug first, fallback to ID
-  let channel = await getChannelBySlug(idOrSlug)
+  let channel = await getChannelBySlug(idOrSlug);
   if (!channel && /^\d+$/.test(idOrSlug)) {
-    channel = await getChannelById(idOrSlug)
-    
+    channel = await getChannelById(idOrSlug);
+
     // Redirect ID routes to slug routes
     if (channel) {
       return {
         redirect: {
           destination: `/channels/${channel.slug}`,
-          permanent: true // 301 redirect for SEO
-        }
-      }
+          permanent: true, // 301 redirect for SEO
+        },
+      };
     }
   }
-  
-  return { props: { channel } }
+
+  return { props: { channel } };
 }
 ```
 
 ### Phase 3: Update Internal Links
+
 ```javascript
 // Replace all internal channel links
 // Before: <Link href={`/channels/${channel.id}`}>
@@ -163,13 +170,12 @@ export async function getServerSideProps({ params }) {
 
 // Update redirect logic in auth
 const getRedirect = (user, workspace) => {
-  return user.lastVisitedChannel?.slug 
-    ? `/channels/${user.lastVisitedChannel.slug}`
-    : `/channels/general`
-}
+  return user.lastVisitedChannel?.slug ? `/channels/${user.lastVisitedChannel.slug}` : `/channels/general`;
+};
 ```
 
 ### Phase 4: Remove ID Route Support (After 30 days)
+
 ```javascript
 // Remove ID fallback logic
 // Keep only slug-based routing
@@ -179,6 +185,7 @@ const getRedirect = (user, workspace) => {
 ## Database Schema Changes
 
 ### Channels Table Updates
+
 ```sql
 -- Final schema after migration
 CREATE TABLE channels (
@@ -188,25 +195,26 @@ CREATE TABLE channels (
   workspace_id UUID NOT NULL REFERENCES workspaces(id),
   created_by UUID NOT NULL REFERENCES users(id),
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-  
+
   -- Ensure slug uniqueness per workspace
-  CONSTRAINT channels_workspace_slug_unique 
+  CONSTRAINT channels_workspace_slug_unique
     UNIQUE (workspace_id, slug),
-    
+
   -- Validate slug format
-  CONSTRAINT channels_slug_format 
+  CONSTRAINT channels_slug_format
     CHECK (slug ~ '^[a-z0-9]([a-z0-9-]*[a-z0-9])?$'),
-    
+
   -- Prevent reserved slugs
-  CONSTRAINT channels_slug_not_reserved 
+  CONSTRAINT channels_slug_not_reserved
     CHECK (slug NOT IN ('new', 'create', 'settings', 'edit', 'admin'))
 );
 ```
 
 ### Index Strategy
+
 ```sql
 -- Primary lookup index (workspace + slug)
-CREATE UNIQUE INDEX channels_workspace_slug_idx 
+CREATE UNIQUE INDEX channels_workspace_slug_idx
   ON channels(workspace_id, slug);
 
 -- Fallback index for migration period (ID lookup)
@@ -219,6 +227,7 @@ CREATE INDEX channels_created_by_idx ON channels(created_by);
 ## Consequences
 
 ### Positive
+
 - **Deployment Safety**: URLs work consistently across all environments
 - **Better UX**: Descriptive, memorable URLs improve user experience
 - **SEO Benefits**: Semantic URLs improve search engine ranking
@@ -227,6 +236,7 @@ CREATE INDEX channels_created_by_idx ON channels(created_by);
 - **Developer Experience**: Easier debugging with meaningful URLs
 
 ### Negative
+
 - **Migration Complexity**: Need to support dual routing during transition
 - **Slug Conflicts**: Need resolution strategy for duplicate names
 - **Database Changes**: Schema migration required for existing data
@@ -234,6 +244,7 @@ CREATE INDEX channels_created_by_idx ON channels(created_by);
 - **Validation Overhead**: Need to validate slug format and uniqueness
 
 ### Mitigation
+
 - **Gradual Migration**: Dual routing support prevents breaking changes
 - **Conflict Resolution**: Automatic suffix generation handles duplicates
 - **Validation**: Database constraints prevent invalid slugs
@@ -243,9 +254,10 @@ CREATE INDEX channels_created_by_idx ON channels(created_by);
 ## Performance Considerations
 
 ### Database Performance
+
 ```sql
 -- Slug lookups use workspace + slug index (very fast)
-SELECT * FROM channels 
+SELECT * FROM channels
 WHERE workspace_id = $1 AND slug = $2;
 
 -- Index covers the query completely
@@ -253,29 +265,32 @@ EXPLAIN: Index Only Scan on channels_workspace_slug_idx
 ```
 
 ### Caching Strategy
+
 ```javascript
 // Cache channel slug → ID mapping
-const channelCache = new Map()
+const channelCache = new Map();
 
 const getChannelBySlug = async (slug, workspaceId) => {
-  const cacheKey = `${workspaceId}:${slug}`
-  
+  const cacheKey = `${workspaceId}:${slug}`;
+
   if (channelCache.has(cacheKey)) {
-    return channelCache.get(cacheKey)
+    return channelCache.get(cacheKey);
   }
-  
-  const channel = await db.getChannelBySlug(slug, workspaceId)
-  channelCache.set(cacheKey, channel)
-  return channel
-}
+
+  const channel = await db.getChannelBySlug(slug, workspaceId);
+  channelCache.set(cacheKey, channel);
+  return channel;
+};
 ```
 
 ## Related Decisions
+
 - [ADR-010: Workspace Initialization Strategy](./adr-010-workspace-initialization-strategy.md) - Default channel creation that this relies on
 - [ADR-009: Workspace Context in JWT Claims](./adr-009-workspace-context-in-jwt.md) - Workspace scoping that enables slug namespacing
 - [ADR-011: Authentication Form Simplification](./adr-011-authentication-form-simplification.md) - Simplified redirect logic that benefits from predictable slugs
 
 ## Success Metrics
+
 - **Zero Broken URLs**: No 404s from environment changes
 - **Migration Success**: 100% of existing channels get valid slugs
 - **Performance**: Slug lookups <50ms (same as ID lookups)
@@ -283,6 +298,7 @@ const getChannelBySlug = async (slug, workspaceId) => {
 - **SEO Improvement**: Channel pages indexed with descriptive URLs
 
 ## Future Considerations
+
 - **Custom Slugs**: Allow users to customize channel slugs
 - **Slug History**: Track slug changes for permanent redirects
 - **Internationalization**: Support non-English slugs with proper encoding

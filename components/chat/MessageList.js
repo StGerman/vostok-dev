@@ -1,17 +1,17 @@
-import { useRef, useEffect } from 'react'
-import { ScrollArea } from '~/components/ui/scroll-area'
-import MessageItem from './MessageItem'
-import EmptyChannelState from './EmptyChannelState'
+import { useRef, useEffect } from "react";
+import { ScrollArea } from "~/components/ui/scroll-area";
+import MessageItem from "./MessageItem";
+import EmptyChannelState from "./EmptyChannelState";
 
 export default function MessageList({ messages, channelName }) {
-  const messagesEndRef = useRef(null)
+  const messagesEndRef = useRef(null);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({
-      block: 'end',
-      behavior: 'smooth',
-    })
-  }, [messages])
+      block: "end",
+      behavior: "smooth",
+    });
+  }, [messages]);
 
   return (
     <ScrollArea className="flex-1 p-4">
@@ -26,5 +26,5 @@ export default function MessageList({ messages, channelName }) {
         </div>
       )}
     </ScrollArea>
-  )
+  );
 }

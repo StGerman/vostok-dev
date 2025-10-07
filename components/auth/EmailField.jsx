@@ -1,5 +1,5 @@
-import { Input } from '~/components/ui/input'
-import { Label } from '~/components/ui/label'
+import { Input } from "~/components/ui/input";
+import { Label } from "~/components/ui/label";
 
 export const EmailField = ({ register, error }) => (
   <div className="space-y-2">
@@ -13,8 +13,8 @@ export const EmailField = ({ register, error }) => (
         required: "Email is required",
         pattern: {
           value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-          message: "Please enter a valid email address"
-        }
+          message: "Please enter a valid email address",
+        },
       })}
       aria-describedby={error ? "email-error" : undefined}
     />
@@ -24,4 +24,4 @@ export const EmailField = ({ register, error }) => (
       </p>
     )}
   </div>
-)
+);

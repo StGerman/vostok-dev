@@ -1,5 +1,5 @@
-import { Hash, MoreVertical } from 'lucide-react'
-import { Button } from '~/components/ui/button'
+import { Hash, MoreVertical } from "lucide-react";
+import { Button } from "~/components/ui/button";
 
 export default function ChannelHeader({ channelName }) {
   return (
@@ -11,5 +11,5 @@ export default function ChannelHeader({ channelName }) {
         <MoreVertical className="h-4 w-4" />
       </Button>
     </header>
-  )
+  );
 }

@@ -132,7 +132,7 @@ npm run test:watch
 - **Authentication Flow**: Login, signup, validation
 - **Chat Functionality**: Messaging, real-time updates, user interactions
 
-For detailed test documentation, see [__tests__/README.md](./__tests__/README.md).
+For detailed test documentation, see [**tests**/README.md](./__tests__/README.md).
 
 ## Architecture Decision Records (ADRs)
 

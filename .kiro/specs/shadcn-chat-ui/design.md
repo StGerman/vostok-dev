@@ -9,6 +9,7 @@ The architecture maintains the existing Supabase real-time subscription model an
 ## Related Architecture Decisions
 
 This design implements decisions documented in the following ADRs:
+
 - [ADR-001: UI Framework Choice](../../docs/adr/adr-001-ui-framework-choice.md) - Shadcn UI + Tailwind CSS adoption
 - [ADR-002: Mobile-First Responsive Strategy](../../docs/adr/adr-002-mobile-first-responsive-strategy.md) - Sheet navigation pattern
 - [ADR-003: No Optimistic Updates](../../docs/adr/adr-003-no-optimistic-updates.md) - Real-time subscription approach
@@ -54,18 +55,19 @@ The existing data flow remains unchanged:
 ### Toast Provider Setup
 
 Add to `pages/_app.js`:
+
 ```javascript
-import { Toaster } from '~/components/ui/toaster'
+import { Toaster } from "~/components/ui/toaster";
 
 export default function SupabaseSlackClone({ Component, pageProps }) {
   // ... existing code
-  
+
   return (
     <UserContext.Provider value={{ userLoaded, user, signOut }}>
       <Component {...pageProps} />
       <Toaster />
     </UserContext.Provider>
-  )
+  );
 }
 ```
 
@@ -82,23 +84,26 @@ export default function SupabaseSlackClone({ Component, pageProps }) {
 **Purpose**: Top-level layout container managing responsive sidebar visibility
 
 **Props**:
+
 ```typescript
 interface ChatLayoutProps {
-  channels: Channel[]
-  activeChannelId: number
-  user: User
-  onLogout: () => void
-  onNewChannel: () => void
-  children: React.ReactNode
+  channels: Channel[];
+  activeChannelId: number;
+  user: User;
+  onLogout: () => void;
+  onNewChannel: () => void;
+  children: React.ReactNode;
 }
 ```
 
 **State**:
+
 ```typescript
-const [isSheetOpen, setIsSheetOpen] = useState(false)
+const [isSheetOpen, setIsSheetOpen] = useState(false);
 ```
 
 **Responsibilities**:
+
 - Render desktop sidebar with `hidden md:flex` classes
 - Render mobile Sheet with hamburger trigger
 - Manage Sheet open/close state
@@ -107,16 +112,18 @@ const [isSheetOpen, setIsSheetOpen] = useState(false)
 - Handle new channel creation via prompt
 
 **Channel Selection Handler**:
+
 ```javascript
-const handleChannelSelect = (channelId) => {
-  router.push(`/channels/${channelId}`)
-  setIsSheetOpen(false) // Close Sheet on mobile
-}
+const handleChannelSelect = channelId => {
+  router.push(`/channels/${channelId}`);
+  setIsSheetOpen(false); // Close Sheet on mobile
+};
 ```
 
 **Note**: `onNewChannel` handler is passed from parent (ChannelsPage) which implements the prompt and slugification logic using existing `addChannel` function from `lib/Store.js`
 
 **Shadcn Components Used**:
+
 - `Sheet`, `SheetTrigger`, `SheetContent`
 - `Button` (for hamburger menu)
 
@@ -125,13 +132,15 @@ const handleChannelSelect = (channelId) => {
 **Purpose**: Header section with title and new channel button
 
 **Props**:
+
 ```typescript
 interface ChannelListHeaderProps {
-  onNewChannel: () => void
+  onNewChannel: () => void;
 }
 ```
 
 **Structure**:
+
 ```jsx
 <div className="p-4 border-b">
   <div className="flex items-center justify-between">
@@ -144,6 +153,7 @@ interface ChannelListHeaderProps {
 ```
 
 **Shadcn Components Used**:
+
 - `Button` with `variant="ghost"` and `size="icon"`
 
 ### 3. ChannelList Component
@@ -151,15 +161,17 @@ interface ChannelListHeaderProps {
 **Purpose**: Scrollable list of channel buttons
 
 **Props**:
+
 ```typescript
 interface ChannelListProps {
-  channels: Channel[]
-  activeChannelId: number
-  onChannelSelect: (channelId: number) => void
+  channels: Channel[];
+  activeChannelId: number;
+  onChannelSelect: (channelId: number) => void;
 }
 ```
 
 **Structure**:
+
 ```jsx
 <ScrollArea className="flex-1">
   <div className="p-2 space-y-1">
@@ -176,6 +188,7 @@ interface ChannelListProps {
 ```
 
 **Shadcn Components Used**:
+
 - `ScrollArea` for overflow handling
 - Native `<button>` with Tailwind classes (no custom Button needed for list items)
 
@@ -184,15 +197,17 @@ interface ChannelListProps {
 **Purpose**: Individual channel list item
 
 **Props**:
+
 ```typescript
 interface ChannelButtonProps {
-  channel: Channel
-  isActive: boolean
-  onSelect: () => void
+  channel: Channel;
+  isActive: boolean;
+  onSelect: () => void;
 }
 ```
 
 **Structure**:
+
 ```jsx
 <button
   className={cn(
@@ -214,14 +229,16 @@ interface ChannelButtonProps {
 **Purpose**: Display user info and logout button at bottom of sidebar
 
 **Props**:
+
 ```typescript
 interface UserFooterProps {
-  user: User
-  onLogout: () => void
+  user: User;
+  onLogout: () => void;
 }
 ```
 
 **Structure**:
+
 ```jsx
 <div className="p-4 border-t">
   <div className="flex items-center gap-2">
@@ -239,6 +256,7 @@ interface UserFooterProps {
 ```
 
 **Shadcn Components Used**:
+
 - `Avatar`, `AvatarFallback`
 - `Button` with `variant="ghost"` and `size="icon"`
 
@@ -247,13 +265,15 @@ interface UserFooterProps {
 **Purpose**: Display current channel name with placeholder menu button
 
 **Props**:
+
 ```typescript
 interface ChannelHeaderProps {
-  channelName: string
+  channelName: string;
 }
 ```
 
 **Structure**:
+
 ```jsx
 <header className="flex h-14 items-center gap-2 border-b px-4">
   <Hash className="h-5 w-5 text-muted-foreground" />
@@ -268,6 +288,7 @@ interface ChannelHeaderProps {
 **Note**: MoreVertical button is disabled placeholder for future functionality (channel settings, notifications, etc.)
 
 **Shadcn Components Used**:
+
 - `Button` with `variant="ghost"` and `size="icon"`
 
 ### 7. MessageList Component
@@ -275,14 +296,16 @@ interface ChannelHeaderProps {
 **Purpose**: Scrollable list of messages with auto-scroll to bottom
 
 **Props**:
+
 ```typescript
 interface MessageListProps {
-  messages: Message[]
-  channelName: string
+  messages: Message[];
+  channelName: string;
 }
 ```
 
 **Structure**:
+
 ```jsx
 <ScrollArea className="flex-1 p-4">
   {messages.length === 0 ? (
@@ -299,16 +322,18 @@ interface MessageListProps {
 ```
 
 **Auto-scroll Logic**:
+
 ```javascript
 useEffect(() => {
   messagesEndRef.current?.scrollIntoView({
-    block: 'end',
-    behavior: 'smooth',
-  })
-}, [messages])
+    block: "end",
+    behavior: "smooth",
+  });
+}, [messages]);
 ```
 
 **Shadcn Components Used**:
+
 - `ScrollArea`
 
 ### 8. MessageItem Component
@@ -316,22 +341,20 @@ useEffect(() => {
 **Purpose**: Display individual message with author and timestamp
 
 **Props**:
+
 ```typescript
 interface MessageItemProps {
-  message: Message
+  message: Message;
 }
 ```
 
 **Structure**:
+
 ```jsx
 <div className="space-y-1">
   <div className="flex items-baseline gap-2">
-    <span className="text-sm font-medium">
-      {message.author?.username || message.author?.email}
-    </span>
-    <span className="text-xs text-muted-foreground">
-      {new Date(message.inserted_at).toLocaleTimeString()}
-    </span>
+    <span className="text-sm font-medium">{message.author?.username || message.author?.email}</span>
+    <span className="text-xs text-muted-foreground">{new Date(message.inserted_at).toLocaleTimeString()}</span>
   </div>
   <p className="text-sm">{message.message}</p>
 </div>
@@ -346,72 +369,69 @@ interface MessageItemProps {
 **Purpose**: Textarea with send button, handles Enter/Shift+Enter, optimistic updates
 
 **Props**:
+
 ```typescript
 interface MessageInputProps {
-  onSubmit: (message: string) => Promise<void>
+  onSubmit: (message: string) => Promise<void>;
 }
 ```
 
 **Structure**:
+
 ```jsx
 <div className="border-t p-4">
   <div className="flex items-end gap-2 max-w-4xl mx-auto">
     <Textarea
       value={value}
-      onChange={(e) => setValue(e.target.value)}
+      onChange={e => setValue(e.target.value)}
       placeholder="Send a message..."
       className="min-h-[44px] max-h-32 resize-none"
       onKeyDown={handleKeyDown}
     />
-    <Button
-      onClick={handleSend}
-      disabled={!value.trim() || isSending}
-      className="mb-1"
-    >
-      {isSending ? (
-        <Loader2 className="h-4 w-4 animate-spin" />
-      ) : (
-        <Send className="h-4 w-4" />
-      )}
+    <Button onClick={handleSend} disabled={!value.trim() || isSending} className="mb-1">
+      {isSending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
     </Button>
   </div>
 </div>
 ```
 
 **Keyboard Handling**:
+
 ```javascript
-const handleKeyDown = (e) => {
-  if (e.key === 'Enter' && !e.shiftKey) {
-    e.preventDefault()
-    handleSend()
+const handleKeyDown = e => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    handleSend();
   }
-}
+};
 ```
 
 **Optimistic Update Logic**:
+
 ```javascript
 const handleSend = async () => {
-  if (!value.trim()) return
-  
-  const messageText = value
-  setValue('')
-  setIsSending(true)
-  
+  if (!value.trim()) return;
+
+  const messageText = value;
+  setValue("");
+  setIsSending(true);
+
   try {
-    await onSubmit(messageText)
+    await onSubmit(messageText);
     // Real-time subscription will add message to UI
   } catch (error) {
-    toast.error("Failed to send")
-    setValue(messageText) // Restore message on failure
+    toast.error("Failed to send");
+    setValue(messageText); // Restore message on failure
   } finally {
-    setIsSending(false)
+    setIsSending(false);
   }
-}
+};
 ```
 
 **Note**: We rely on Supabase real-time subscriptions to add the message to the UI rather than manual optimistic updates. This avoids duplicate message issues and simplifies state management. The tradeoff is slightly slower perceived performance (~100-200ms delay).
 
 **Shadcn Components Used**:
+
 - `Textarea`
 - `Button`
 - `toast` (from `sonner` or Shadcn toast)
@@ -421,23 +441,21 @@ const handleSend = async () => {
 **Purpose**: Welcome message for empty channels
 
 **Props**:
+
 ```typescript
 interface EmptyChannelStateProps {
-  channelName: string
+  channelName: string;
 }
 ```
 
 **Structure**:
+
 ```jsx
 <div className="flex-1 flex items-center justify-center p-8">
   <div className="text-center max-w-md">
     <Hash className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-    <h3 className="text-lg font-semibold mb-2">
-      Welcome to #{channelName}
-    </h3>
-    <p className="text-sm text-muted-foreground">
-      This is the start of the #{channelName} channel.
-    </p>
+    <h3 className="text-lg font-semibold mb-2">Welcome to #{channelName}</h3>
+    <p className="text-sm text-muted-foreground">This is the start of the #{channelName} channel.</p>
   </div>
 </div>
 ```
@@ -450,26 +468,26 @@ interface EmptyChannelStateProps {
 
 ```typescript
 interface User {
-  id: number
-  email: string
-  username: string
-  appRole?: 'admin' | 'user'
+  id: number;
+  email: string;
+  username: string;
+  appRole?: "admin" | "user";
 }
 
 interface Channel {
-  id: number
-  slug: string
-  created_by: number
-  inserted_at: string
+  id: number;
+  slug: string;
+  created_by: number;
+  inserted_at: string;
 }
 
 interface Message {
-  id: number
-  message: string
-  user_id: number
-  channel_id: number
-  inserted_at: string
-  author?: User
+  id: number;
+  message: string;
+  user_id: number;
+  channel_id: number;
+  inserted_at: string;
+  author?: User;
 }
 ```
 
@@ -477,7 +495,7 @@ interface Message {
 
 ```typescript
 interface SheetState {
-  isOpen: boolean
+  isOpen: boolean;
 }
 ```
 
@@ -502,10 +520,12 @@ interface SheetState {
 ### Existing Jest Tests (Must Continue Working)
 
 **Authentication Tests** (`__tests__/auth.test.js`):
+
 - ✅ No changes needed - auth flow remains in `pages/index.js`
 - Tests for login, signup, validation all remain unchanged
 
 **Chat Tests** (`__tests__/chat.test.js`):
+
 - ⚠️ **SKIP DELETE TESTS**: Tests for message deletion will be skipped/removed
 - Tests import: `MessageInput`, `Message` components
 - **Migration Strategy**:
@@ -517,12 +537,14 @@ interface SheetState {
 **Test Compatibility Requirements**:
 
 1. **MessageInput Component**:
+
    - Must have `placeholder="Send a message"` (test selector)
    - Must call `onSubmit` prop with message text on Enter
    - Must clear input after sending
    - Must accept empty string submission (current behavior)
 
 2. **MessageItem Component** (replaces Message):
+
    - Must display message content
    - Must display author username
    - **NO delete button** - delete functionality removed
@@ -534,17 +556,19 @@ interface SheetState {
 ### Test Update Tasks
 
 1. Update `__tests__/chat.test.js` imports:
+
 ```javascript
 // OLD
-import MessageInput from '../components/MessageInput'
-import Message from '../components/Message'
+import MessageInput from "../components/MessageInput";
+import Message from "../components/Message";
 
 // NEW
-import MessageInput from '../components/chat/MessageInput'
-import MessageItem from '../components/chat/MessageItem'
+import MessageInput from "../components/chat/MessageInput";
+import MessageItem from "../components/chat/MessageItem";
 ```
 
 2. Update component name in tests:
+
 ```javascript
 // OLD
 <Message message={mockMessage} />
@@ -554,6 +578,7 @@ import MessageItem from '../components/chat/MessageItem'
 ```
 
 3. Verify Shadcn Textarea has correct placeholder:
+
 ```jsx
 <Textarea placeholder="Send a message" />
 ```
@@ -566,11 +591,13 @@ import MessageItem from '../components/chat/MessageItem'
 ### Manual Testing Checklist
 
 **Responsive Behavior**:
+
 - [ ] Mobile: Hamburger menu opens Sheet
 - [ ] Mobile: Selecting channel closes Sheet
 - [ ] Desktop: Sidebar always visible at 256px width
 
 **Message Functionality**:
+
 - [ ] Enter sends message
 - [ ] Shift+Enter creates newline
 - [ ] Send button disabled when input empty
@@ -579,17 +606,20 @@ import MessageItem from '../components/chat/MessageItem'
 - [ ] Empty channel shows welcome state
 
 **Navigation**:
+
 - [ ] Channel selection updates URL and content
 - [ ] Active channel highlighted with bg-accent
 - [ ] Logout button works
 
 **Accessibility**:
+
 - [ ] Tab through all interactive elements
 - [ ] Sheet traps focus when open
 - [ ] All touch targets ≥ 44px
 - [ ] Keyboard shortcuts work (Enter to send)
 
 **Jest Tests**:
+
 - [ ] Run `npm test` - all tests pass
 - [ ] Auth tests pass (no changes)
 - [ ] Chat tests pass (after component updates)
@@ -599,18 +629,21 @@ import MessageItem from '../components/chat/MessageItem'
 ### Implementation Steps
 
 1. **Install Shadcn and components**:
+
 ```bash
 npx shadcn-ui@latest init
 npx shadcn-ui@latest add button textarea scroll-area sheet avatar toast
 ```
 
-2. **Add Toaster to _app.js**:
+2. **Add Toaster to \_app.js**:
+
 ```javascript
-import { Toaster } from '~/components/ui/toaster'
+import { Toaster } from "~/components/ui/toaster";
 // Add <Toaster /> inside UserContext.Provider
 ```
 
 3. **Create new components** in `components/chat/`:
+
    - ChatLayout.js
    - ChannelListHeader.js
    - ChannelList.js
@@ -623,20 +656,24 @@ import { Toaster } from '~/components/ui/toaster'
    - EmptyChannelState.js
 
 4. **Update pages/channels/[id].js**:
+
    - Replace Layout import with ChatLayout
    - Pass channels, activeChannelId, user, onLogout, onNewChannel props
    - Implement newChannel handler with prompt and slugification
 
 5. **Update test imports** in `__tests__/chat.test.js`:
+
    - Change imports to new component paths
    - Skip/remove delete-related tests
 
 6. **Run tests** to verify compatibility:
+
 ```bash
 npm test
 ```
 
 7. **Delete old components** after tests pass:
+
    - components/Layout.js
    - components/Message.js
    - components/MessageInput.js
@@ -742,7 +779,7 @@ npm test
 
 3. **Message Timestamps**: Use `toLocaleTimeString()` for simple time display
 
-4. **Toast Provider**: Use Shadcn toast component (added to _app.js)
+4. **Toast Provider**: Use Shadcn toast component (added to \_app.js)
 
 5. **Optimistic Updates**: Disabled - rely on real-time subscriptions to avoid duplicate message issues
 

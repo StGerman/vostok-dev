@@ -7,6 +7,7 @@ This feature migrates the existing login/sign-up flow from custom CSS styling to
 ## Related Architecture Decisions
 
 These requirements implement decisions documented in:
+
 - [ADR-001: UI Framework Choice](../../docs/adr/adr-001-ui-framework-choice.md) - Shadcn UI adoption rationale
 - [ADR-002: Mobile-First Responsive Strategy](../../docs/adr/adr-002-mobile-first-responsive-strategy.md) - Mobile-first responsive design
 - [ADR-008: Authentication Role Management](../../docs/adr/adr-008-authentication-role-management.md) - Role detection patterns
@@ -14,6 +15,7 @@ These requirements implement decisions documented in:
 ## Scope Notes
 
 **MVP (Must Ship):**
+
 - Slug-based routing strategy
 - Responsive authentication form layout
 - Email and password validation with state management
@@ -22,6 +24,7 @@ These requirements implement decisions documented in:
 - Supabase auth client integration
 
 **Out of Scope:**
+
 - Social authentication (OAuth providers)
 - Password reset functionality
 - Multi-factor authentication
@@ -45,12 +48,14 @@ These requirements implement decisions documented in:
 4. WHEN slug conflicts occur THEN the system SHALL append workspace identifier (e.g., `general-workspace123`)
 
 #### Slug Requirements
+
 - **Format:** lowercase, alphanumeric + hyphens, max 64 chars
 - **Reserved slugs:** `new`, `create`, `settings`, `edit` (prevent route conflicts)
 - **Validation regex:** `/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/`
 - **Uniqueness:** Per workspace (global if no workspaces)
 
 #### Redirect Fallback Logic
+
 ```
 Priority order for post-authentication redirect:
 1. User's last visited channel (from user preferences)
@@ -61,6 +66,7 @@ Priority order for post-authentication redirect:
 ```
 
 #### Migration Strategy (If ID Routes Exist)
+
 - Keep ID routes working with 301 redirect: `/channels/1` → `/channels/general`
 - Store slug mapping in database: `channel_id → slug`
 - Update all internal links to use slugs
@@ -98,6 +104,7 @@ Priority order for post-authentication redirect:
 7. WHEN browser autofills credentials THEN submit button SHALL enable without manual interaction
 
 #### State Machine
+
 ```
 IDLE → VALIDATING (input change) → IDLE (validation complete)
 IDLE → SUBMITTING (submit) → SUCCESS (auth succeeds)
@@ -106,6 +113,7 @@ IDLE → SUBMITTING (submit) → SUCCESS (auth succeeds)
 ```
 
 **State Definitions:**
+
 - **IDLE:** Inputs enabled, no loading indicators, buttons enabled if form valid
 - **VALIDATING:** Brief state during field validation, no visual loading
 - **SUBMITTING:** Inputs disabled, loading spinner visible, buttons disabled
@@ -130,18 +138,21 @@ IDLE → SUBMITTING (submit) → SUCCESS (auth succeeds)
 7. WHEN logout triggers THEN the system SHALL call `supabase.auth.signOut()` and redirect to login page
 
 #### Edge Cases
+
 - IF redirect target unavailable → use next priority in fallback chain
 - IF user has no channel access → redirect to `/welcome` or `/onboarding`
 - IF all channels fail → show error and stay on auth page
 - IF redirect loops detected → break loop and redirect to `/channels`
 
 #### Session Persistence
+
 - Store last visited channel slug in user preferences
 - Update last visited on channel view (not on navigation away)
 - Clear last visited on explicit logout
 - Preserve across browser sessions
 
 #### Basic Error Handling (MVP)
+
 - WHEN invalid credentials THEN show "Invalid email or password"
 - WHEN network errors THEN show "Cannot connect. Check your internet connection"
 - WHEN auth errors THEN display error message (manual dismiss)
@@ -152,6 +163,7 @@ IDLE → SUBMITTING (submit) → SUCCESS (auth succeeds)
 ## Non-Functional Requirements
 
 ### Performance Targets [P0 - MUST HAVE]
+
 - **Time to Interactive:** <2s on 3G connection
 - **First Input Delay:** <100ms
 - **Bundle size:** <50KB gzipped for auth page
@@ -159,7 +171,9 @@ IDLE → SUBMITTING (submit) → SUCCESS (auth succeeds)
 - **Validation debounce:** 500ms (balance between responsiveness and performance)
 
 ### Browser Support [P0 - MUST HAVE]
+
 Modern evergreen browsers with automatic updates:
+
 - Chrome/Edge/Brave (last 2 versions)
 - Firefox (last 2 versions)
 - Safari (last 2 versions)
@@ -168,10 +182,10 @@ Modern evergreen browsers with automatic updates:
 Translation: if it auto-updates, we support it
 
 ### Accessibility Standards [P0 - MUST HAVE]
+
 - WCAG 2.1 AA compliance
 - Keyboard navigation for all functions
 - Screen reader compatibility (NVDA, JAWS, VoiceOver)
 - Color contrast ratios: 4.5:1 minimum
 - Touch targets: 44x44px minimum
 - Focus indicators: Visible on all interactive elements
-

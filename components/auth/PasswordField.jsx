@@ -1,5 +1,5 @@
-import { Input } from '~/components/ui/input'
-import { Label } from '~/components/ui/label'
+import { Input } from "~/components/ui/input";
+import { Label } from "~/components/ui/label";
 
 export const PasswordField = ({ register, error }) => (
   <div className="space-y-2">
@@ -10,7 +10,7 @@ export const PasswordField = ({ register, error }) => (
       autoComplete="current-password"
       placeholder="Enter your password"
       {...register("password", {
-        required: "Password is required"
+        required: "Password is required",
       })}
       aria-describedby={error ? "password-error" : undefined}
     />
@@ -20,4 +20,4 @@ export const PasswordField = ({ register, error }) => (
       </p>
     )}
   </div>
-)
+);

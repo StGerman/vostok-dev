@@ -3,6 +3,7 @@
 ## Problem Description
 
 **Issue**: Users can sign up successfully but cannot log in, receiving the error:
+
 > "Authentication Error: Email confirmation is required but disabled in settings. Please contact administrator."
 
 **Reported by**: user@openlit.io  
@@ -11,11 +12,13 @@
 ## Technical Details
 
 ### Configuration Mismatch
+
 - **Local Environment**: `NEXT_PUBLIC_SKIP_EMAIL_CONFIRMATION="true"`
 - **Supabase Dashboard**: Email confirmations still enabled
 - **Result**: Users created but `email_confirmed_at` remains `null`
 
 ### Authentication Flow
+
 1. User signs up with local skip confirmation setting
 2. Supabase creates user but doesn't auto-confirm (server setting overrides)
 3. User tries to log in
@@ -34,12 +37,14 @@
 4. Click "Save" to apply changes
 5. Test signup again - users will be auto-confirmed
 
-**Pros**: 
+**Pros**:
+
 - Matches local development environment
 - Faster user onboarding
 - No email infrastructure needed
 
-**Cons**: 
+**Cons**:
+
 - Less secure for production
 - No email verification
 
@@ -52,12 +57,14 @@
 3. Configure email templates in Supabase Dashboard
 4. Test full email confirmation flow
 
-**Pros**: 
+**Pros**:
+
 - More secure
 - Verifies email addresses
 - Production-ready
 
-**Cons**: 
+**Cons**:
+
 - Requires email configuration
 - Slower signup flow
 
@@ -70,8 +77,8 @@ For the specific user `user@openlit.io`:
 1. Go to [Supabase SQL Editor](https://supabase.com/dashboard/project/rjixcpaxjlbsjufkcqoy/sql)
 2. Run this SQL command:
    ```sql
-   UPDATE auth.users 
-   SET email_confirmed_at = NOW() 
+   UPDATE auth.users
+   SET email_confirmed_at = NOW()
    WHERE email = 'user@openlit.io' AND email_confirmed_at IS NULL;
    ```
 3. Test login again
@@ -96,11 +103,13 @@ node scripts/fix-email-confirmation.js help
 ## Prevention
 
 ### For Development
+
 - Keep `NEXT_PUBLIC_SKIP_EMAIL_CONFIRMATION="true"` in `.env.local`
 - Ensure Supabase dashboard has email confirmations disabled
 - Use the diagnostic script to verify configuration
 
 ### For Production
+
 - Set `NEXT_PUBLIC_SKIP_EMAIL_CONFIRMATION="false"`
 - Enable email confirmations in Supabase dashboard
 - Configure proper email templates and SMTP settings
@@ -129,12 +138,12 @@ Comprehensive tests have been added to prevent this issue:
 
 ## Quick Reference
 
-| Environment Setting | Supabase Dashboard | Expected Behavior |
-|-------------------|-------------------|-------------------|
-| `skip=true` | Confirmations disabled | ✅ Auto-confirm users |
-| `skip=true` | Confirmations enabled | ❌ **MISMATCH** - Users can't login |
-| `skip=false` | Confirmations enabled | ✅ Email confirmation required |
-| `skip=false` | Confirmations disabled | ⚠️ Users auto-confirmed despite local setting |
+| Environment Setting | Supabase Dashboard     | Expected Behavior                             |
+| ------------------- | ---------------------- | --------------------------------------------- |
+| `skip=true`         | Confirmations disabled | ✅ Auto-confirm users                         |
+| `skip=true`         | Confirmations enabled  | ❌ **MISMATCH** - Users can't login           |
+| `skip=false`        | Confirmations enabled  | ✅ Email confirmation required                |
+| `skip=false`        | Confirmations disabled | ⚠️ Users auto-confirmed despite local setting |
 
 ## Support
 

@@ -1,5 +1,5 @@
-import { Plus } from 'lucide-react'
-import { Button } from '~/components/ui/button'
+import { Plus } from "lucide-react";
+import { Button } from "~/components/ui/button";
 
 // See ADR-006 for component architecture patterns (atomic design structure)
 // See ADR-001 for UI framework choice rationale (Shadcn UI components)
@@ -14,5 +14,5 @@ export default function ChannelListHeader({ onNewChannel }) {
         </Button>
       </div>
     </div>
-  )
+  );
 }

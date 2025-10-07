@@ -1,6 +1,7 @@
 # Implementation Plan
 
 - [x] 1. Install and configure Shadcn UI
+
   - Install Shadcn UI with `npx shadcn-ui@latest init`
   - Add required components: `npx shadcn-ui@latest add button textarea scroll-area sheet avatar toast`
   - Verify `components/ui` directory was created
@@ -9,12 +10,14 @@
   - _Requirements: All requirements (foundation)_
 
 - [x] 2. Add toast provider to application
+
   - Import Toaster component in `pages/_app.js`
   - Add `<Toaster />` component inside UserContext.Provider
   - Verify toast notifications can be triggered
   - _Requirements: 6, 7_
 
 - [x] 2.1 Create utility functions
+
   - Verify `lib/utils.js` exists with `cn()` function (Shadcn provides this)
   - Create `lib/helpers.js` file
   - Implement `getInitials(email)`: extract first letter of email username before @ symbol
@@ -22,12 +25,14 @@
   - _Requirements: 3_
 
 - [x] 2.2 Verify icon availability
+
   - Confirm all required icons are available from lucide-react package
   - Icons needed: Hash, Plus, Menu, LogOut, Send, Loader2, MoreVertical
   - Check package.json includes lucide-react dependency
   - _Requirements: All requirements (foundation)_
 
 - [x] 2.3 Update test expectations before implementation
+
   - Open `__tests__/chat.test.js`
   - Update import paths to `components/chat/MessageInput` and `components/chat/MessageItem`
   - Change `<Message />` to `<MessageItem />` in test code
@@ -37,6 +42,7 @@
   - _Requirements: All requirements (test preparation)_
 
 - [x] 3. Create ChatLayout component with responsive structure
+
   - **Depends on**: Tasks 4, 5, 6 (child components)
   - Create `components/chat/ChatLayout.js` file
   - Import Menu icon from lucide-react
@@ -52,6 +58,7 @@
   - _Requirements: 1, 9_
 
 - [x] 4. Create ChannelListHeader component
+
   - Create `components/chat/ChannelListHeader.js` file
   - Import Plus icon from lucide-react
   - Import Button from Shadcn
@@ -62,6 +69,7 @@
   - _Requirements: 2_
 
 - [x] 5. Create ChannelList and ChannelButton components
+
   - Create `components/chat/ChannelList.js` file
   - Import ScrollArea from Shadcn
   - Wrap channel list in ScrollArea component with flex-1
@@ -76,6 +84,7 @@
   - _Requirements: 2_
 
 - [x] 6. Create UserFooter component
+
   - Create `components/chat/UserFooter.js` file
   - Import LogOut icon from lucide-react
   - Import Avatar, AvatarFallback from Shadcn
@@ -90,6 +99,7 @@
   - _Requirements: 3_
 
 - [x] 7. Create ChannelHeader component
+
   - Create `components/chat/ChannelHeader.js` file
   - Import Hash, MoreVertical icons from lucide-react
   - Import Button from Shadcn
@@ -101,6 +111,7 @@
   - _Requirements: 4_
 
 - [x] 8. Create MessageList component with auto-scroll
+
   - **Depends on**: Task 9 (MessageItem), Task 10 (EmptyChannelState)
   - Create `components/chat/MessageList.js` file
   - Import ScrollArea from Shadcn
@@ -115,6 +126,7 @@
   - _Requirements: 5, 8_
 
 - [x] 9. Create MessageItem component
+
   - Create `components/chat/MessageItem.js` file
   - Display author name with text-sm font-medium
   - Handle author fallback: message.author?.username || message.author?.email
@@ -126,6 +138,7 @@
   - _Requirements: 5_
 
 - [x] 10. Create EmptyChannelState component
+
   - Create `components/chat/EmptyChannelState.js` file
   - Import Hash icon from lucide-react
   - Center content with flex-1 flex items-center justify-center p-8
@@ -136,6 +149,7 @@
   - _Requirements: 8_
 
 - [x] 11. Create MessageInput component with keyboard handling
+
   - Create `components/chat/MessageInput.js` file
   - Import Send, Loader2 icons from lucide-react
   - Import Textarea, Button from Shadcn
@@ -155,6 +169,7 @@
   - _Requirements: 6, 7_
 
 - [x] 12. Integrate ChatLayout into ChannelsPage
+
   - **Depends on**: Task 3 (ChatLayout and all child components)
   - Open `pages/channels/[id].js`
   - Import ChatLayout from `components/chat/ChatLayout`
@@ -176,6 +191,7 @@
   - _Requirements: All requirements (integration)_
 
 - [x] 12.1 Verify real-time integration works
+
   - **Depends on**: Task 12
   - Open application in two browser windows side-by-side
   - Log in as different users in each window
@@ -186,6 +202,7 @@
   - _Requirements: All requirements (validation)_
 
 - [x] 13. Run tests and verify all pass
+
   - **Depends on**: Task 12 (integration complete)
   - Run `npm test`
   - Verify all auth tests pass (no changes to auth flow)
@@ -195,6 +212,7 @@
   - _Requirements: All requirements (validation)_
 
 - [x] 14. Delete old components
+
   - **Depends on**: Task 13 (tests passing)
   - Delete `components/Layout.js`
   - Delete `components/Message.js`
