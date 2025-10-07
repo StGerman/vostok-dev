@@ -12,6 +12,15 @@ inclusion: always
 - **Less is more** - Minimal viable solutions
 - **Actionable requirements only** - No abstract concepts
 
+## Rules
+
+- Max 6 requirements (if you need more you're scope creeping)
+- Only write observable behavior, not implementation
+- Security requirements reference RLS/auth not code patterns
+- If it mentions React/TypeScript/components you failed
+- "User should" = delete and rewrite
+- Test: could a PM understand this without asking engineer questions?
+
 ## Requirement Documentation Standards
 
 ### Naming Convention

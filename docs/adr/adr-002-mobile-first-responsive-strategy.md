@@ -118,6 +118,14 @@ We will implement a mobile-first responsive design using Shadcn Sheet component 
 - [ADR-001: UI Framework Choice](./adr-001-ui-framework-choice.md) - Shadcn Sheet component provides the mobile navigation foundation
 - [ADR-006: Component Architecture](./adr-006-component-architecture.md) - ChatLayout component implements this responsive strategy
 
+## Related Decisions
+
+- [ADR-001: UI Framework Choice](./adr-001-ui-framework-choice.md) - Shadcn Sheet component provides the mobile navigation foundation
+- [ADR-006: Component Architecture](./adr-006-component-architecture.md) - ChatLayout component implements this responsive strategy
+- [ADR-013: Mobile Tab Bar Navigation Strategy](./adr-013-mobile-tab-bar-navigation-strategy.md) - Extends this pattern for multi-context navigation
+
 ## Implementation
 
 This decision is implemented in the [Shadcn Chat UI specification](../../.kiro/specs/shadcn-chat-ui/), which rebuilds the chat interface following this mobile-first responsive approach.
+
+**Extension**: [ADR-013](./adr-013-mobile-tab-bar-navigation-strategy.md) extends this Sheet-based navigation pattern to support multi-context applications (Chat, Docs, AI, More) while preserving the entity navigation benefits established here.

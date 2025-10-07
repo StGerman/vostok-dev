@@ -4,11 +4,14 @@ import { useRouter } from "next/router";
 import { supabase } from "~/lib/Store";
 import { testSupabaseConnection } from "~/lib/testConnection";
 import { checkAuthSettings } from "~/lib/authSettings";
+// See ADR-001 for UI framework choice (Shadcn UI components)
 import { Card, CardHeader, CardTitle, CardContent } from "~/components/ui/card";
 import { Button } from "~/components/ui/button";
 import { useToast } from "~/hooks/use-toast";
 import { Loader2 } from "lucide-react";
+// See ADR-012 for slug-based routing implementation
 import { getErrorMessage, getRedirect } from "~/lib/auth";
+// See ADR-006 for component architecture (atomic field components)
 import { EmailField } from "~/components/auth/EmailField";
 import { PasswordField } from "~/components/auth/PasswordField";
 import { ConnectionStatus } from "~/components/auth/ConnectionStatus";
@@ -28,6 +31,7 @@ const Home = () => {
   });
 
   // Check if user is already authenticated and redirect
+  // See ADR-012 for slug-based routing strategy
   useEffect(() => {
     const checkSession = async () => {
       const {
@@ -130,6 +134,7 @@ const Home = () => {
       }
 
       if (data?.user) {
+        // See ADR-012 for slug-based routing implementation
         const redirect = getRedirect(data.user, data.workspace);
         router.push(redirect);
       }

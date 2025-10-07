@@ -7,6 +7,7 @@ import UserManagement from "~/components/UserManagement";
 import { supabase } from "~/lib/Store";
 
 // See ADR-001 for UI framework choice rationale (Shadcn UI components)
+// See ADR-002 for mobile-first responsive strategy (Sheet navigation pattern)
 // See ADR-006 for component architecture patterns (atomic design structure)
 // Placeholder imports for child components (will be created in Tasks 4, 5, 6)
 // import ChannelListHeader from './ChannelListHeader'
@@ -90,6 +91,7 @@ export default function ChatLayout({
   const handleChannelSelect = channelId => {
     // Navigate to selected channel and close Sheet on mobile
     // See ADR-002 for mobile Sheet navigation pattern
+    // See ADR-013 for mobile tab bar navigation strategy extension
     if (onChannelSelect) {
       onChannelSelect(channelId);
     }
@@ -99,6 +101,7 @@ export default function ChatLayout({
   return (
     <div className="flex h-screen">
       {/* Desktop Sidebar - See ADR-002 for mobile-first responsive strategy */}
+      {/* See ADR-001 for Shadcn UI component usage */}
       <div className="hidden md:flex md:w-64 flex-col border-r">
         {/* Workspace Header - Requirements: 1.5 (show current workspace name) */}
         <div className="p-4 border-b">
@@ -167,6 +170,7 @@ export default function ChatLayout({
       </div>
 
       {/* Mobile Sheet - See ADR-002 for mobile navigation pattern */}
+      {/* See ADR-013 for mobile tab bar navigation strategy that extends this pattern */}
       <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
         <SheetTrigger asChild>
           <Button variant="ghost" size="icon" className="absolute top-4 left-4 z-50 md:hidden">
