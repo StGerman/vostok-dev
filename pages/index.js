@@ -130,7 +130,6 @@ const Home = () => {
       }
 
       if (data?.user) {
-        console.log("Authentication successful:", data.user);
         const redirect = getRedirect(data.user, data.workspace);
         router.push(redirect);
       }
@@ -202,7 +201,6 @@ const Home = () => {
             description: "Please check your email and click the confirmation link to complete registration.",
           });
         } else {
-          console.log("Authentication successful:", data.user);
           const redirect = getRedirect(data.user, data.workspace);
           router.push(redirect);
         }
@@ -229,7 +227,7 @@ const Home = () => {
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-              <EmailField register={register} error={errors.email} />
+              <EmailField register={register} error={errors.email} autoFocus />
               <PasswordField register={register} error={errors.password} />
 
               <div className="space-y-3">

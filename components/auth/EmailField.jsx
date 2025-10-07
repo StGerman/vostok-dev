@@ -1,13 +1,14 @@
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 
-export const EmailField = ({ register, error }) => (
+export const EmailField = ({ register, error, autoFocus }) => (
   <div className="space-y-2">
     <Label htmlFor="email">Email</Label>
     <Input
       id="email"
       type="email"
       autoComplete="email"
+      autoFocus={autoFocus}
       placeholder="Enter your email"
       {...register("email", {
         required: "Email is required",
