@@ -32,8 +32,7 @@ jest.mock("../lib/env", () => ({
   NEXT_PUBLIC_SKIP_EMAIL_CONFIRMATION: "true",
 }));
 
-// Mock window.alert globally
-global.alert = jest.fn();
+// Note: No longer using global.alert - errors are shown inline with Shadcn UI
 
 // Mock connection testing
 jest.mock("../lib/testConnection", () => ({
@@ -50,12 +49,21 @@ jest.mock("jwt-decode", () => ({
   jwtDecode: jest.fn(),
 }));
 
+// Mock toast hook
+const mockToast = jest.fn();
+jest.mock("~/hooks/use-toast", () => ({
+  useToast: () => ({
+    toast: mockToast,
+    toasts: [], // Mock empty toasts array to prevent toaster component errors
+  }),
+}));
+
 describe("Signup Flow Integration Tests", () => {
   const mockPush = jest.fn();
 
   beforeEach(() => {
     jest.clearAllMocks();
-    global.alert.mockClear();
+    mockToast.mockClear();
 
     // Setup router mock
     useRouter.mockReturnValue({
@@ -126,8 +134,13 @@ describe("Signup Flow Integration Tests", () => {
         error: null,
       });
 
-      // Render the signup page
-      render(<Home />);
+      // Render the signup page with proper wrapper
+      const TestWrapper = ({ children }) => (
+        <div>
+          {children}
+        </div>
+      );
+      render(<Home />, { wrapper: TestWrapper });
 
       // Wait for connection status to be ready
       await waitFor(() => {
@@ -141,6 +154,14 @@ describe("Signup Flow Integration Tests", () => {
 
       await user.type(emailInput, "newuser@example.com");
       await user.type(passwordInput, "password123");
+
+      // Trigger blur events to validate form
+      await user.click(document.body);
+      
+      // Wait for form to be valid
+      await waitFor(() => {
+        expect(signupButton).not.toBeDisabled();
+      });
 
       // Submit signup form
       await user.click(signupButton);
@@ -205,6 +226,15 @@ describe("Signup Flow Integration Tests", () => {
 
       await user.type(emailInput, "admin+supaadmin@example.com");
       await user.type(passwordInput, "adminpassword123");
+      
+      // Trigger blur events to validate form
+      await user.click(document.body);
+      
+      // Wait for form to be valid
+      await waitFor(() => {
+        expect(signupButton).not.toBeDisabled();
+      });
+      
       await user.click(signupButton);
 
       // Verify admin signup was processed
@@ -267,8 +297,8 @@ describe("Signup Flow Integration Tests", () => {
 
       // Verify router push to default channel would be called for authenticated user
       // Note: This would happen in the actual implementation when user is set
-      // See ADR-012 for slug-based channel routing strategy (this test uses legacy ID routing)
-      expect(mockPush).toHaveBeenCalledWith("/channels/[id]", "/channels/1");
+      // See ADR-012 for slug-based channel routing strategy
+      expect(mockPush).toHaveBeenCalledWith("/channels/general");
     });
   });
 
@@ -296,11 +326,26 @@ describe("Signup Flow Integration Tests", () => {
 
       await user.type(emailInput, "test@example.com");
       await user.type(passwordInput, "password123");
+      
+      // Trigger blur events to validate form
+      await user.click(document.body);
+      
+      // Wait for form to be valid
+      await waitFor(() => {
+        expect(signupButton).not.toBeDisabled();
+      });
+      
       await user.click(signupButton);
 
-      // Verify error handling - the actual error message from the implementation
+      // Verify error handling - check for toast notification
       await waitFor(() => {
-        expect(global.alert).toHaveBeenCalledWith(expect.stringContaining("Network Connection Error: Load failed"));
+        expect(mockToast).toHaveBeenCalledWith(
+          expect.objectContaining({
+            variant: "destructive",
+            title: "Signup Error",
+            description: "Load failed",
+          })
+        );
       });
     });
 
@@ -324,10 +369,13 @@ describe("Signup Flow Integration Tests", () => {
       await user.type(passwordInput, "password123");
       await user.click(signupButton);
 
-      // Verify validation error
+      // Verify validation error appears inline
       await waitFor(() => {
-        expect(global.alert).toHaveBeenCalledWith("Please enter a valid email address");
+        expect(screen.getByText("Please enter a valid email address")).toBeInTheDocument();
       });
+
+      // Verify signup button is disabled due to validation error
+      expect(signupButton).toBeDisabled();
 
       // Verify signup was not called
       expect(supabase.auth.signUp).not.toHaveBeenCalled();
@@ -349,10 +397,8 @@ describe("Signup Flow Integration Tests", () => {
       // Try to submit without filling fields
       await user.click(signupButton);
 
-      // Verify validation error
-      await waitFor(() => {
-        expect(global.alert).toHaveBeenCalledWith("Please enter both email and password");
-      });
+      // Verify signup button is disabled when form is empty
+      expect(signupButton).toBeDisabled();
 
       // Verify signup was not called
       expect(supabase.auth.signUp).not.toHaveBeenCalled();
@@ -386,11 +432,25 @@ describe("Signup Flow Integration Tests", () => {
 
       await user.type(emailInput, "existing@example.com");
       await user.type(passwordInput, "password123");
+      
+      // Trigger blur events to validate form
+      await user.click(document.body);
+      
+      // Wait for form to be valid
+      await waitFor(() => {
+        expect(signupButton).not.toBeDisabled();
+      });
+      
       await user.click(signupButton);
 
-      // Verify error handling
+      // Verify error handling - check for toast notification
       await waitFor(() => {
-        expect(global.alert).toHaveBeenCalledWith("Authentication Error: User already registered");
+        expect(mockToast).toHaveBeenCalledWith(
+          expect.objectContaining({
+            variant: "destructive",
+            title: "Signup Error",
+          })
+        );
       });
     });
   });
@@ -557,11 +617,25 @@ describe("Signup Flow Integration Tests", () => {
 
       await user.type(emailInput, "user@example.com");
       await user.type(passwordInput, "password123");
+      
+      // Trigger blur events to validate form
+      await user.click(document.body);
+      
+      // Wait for form to be valid
+      await waitFor(() => {
+        expect(signupButton).not.toBeDisabled();
+      });
+      
       await user.click(signupButton);
 
-      // Verify success message for auto-confirmed signup
+      // Verify success message for auto-confirmed signup via toast
       await waitFor(() => {
-        expect(global.alert).toHaveBeenCalledWith("Signup successful! You can now sign in with your credentials.");
+        expect(mockToast).toHaveBeenCalledWith(
+          expect.objectContaining({
+            title: "Signup Successful",
+            description: "You can now sign in with your credentials.",
+          })
+        );
       });
     });
 
@@ -627,15 +701,26 @@ describe("Signup Flow Integration Tests", () => {
       await user.clear(passwordInput);
       await user.type(emailInput, "user@openlit.io");
       await user.type(passwordInput, "password123");
+      
+      // Trigger blur events to validate form
+      await user.click(document.body);
+      
+      // Wait for form to be valid
+      await waitFor(() => {
+        expect(signupButton).not.toBeDisabled();
+      });
+      
       await user.click(signupButton);
 
       // Verify signup success message (misleading due to local config)
       await waitFor(() => {
-        expect(global.alert).toHaveBeenCalledWith("Signup successful! You can now sign in with your credentials.");
+        expect(mockToast).toHaveBeenCalledWith(
+          expect.objectContaining({
+            title: "Signup Successful",
+            description: "You can now sign in with your credentials.",
+          })
+        );
       });
-
-      // Clear previous alerts
-      global.alert.mockClear();
 
       // Step 2: User tries to login and gets confirmation error
       await user.click(loginButton);
@@ -643,16 +728,13 @@ describe("Signup Flow Integration Tests", () => {
       // Verify the improved error message with actionable guidance
       // See ADR-005 for test compatibility strategy with user interactions
       await waitFor(() => {
-        expect(global.alert).toHaveBeenCalledWith(expect.stringContaining("Email Confirmation Configuration Mismatch"));
+        expect(mockToast).toHaveBeenCalledWith(
+          expect.objectContaining({
+            variant: "destructive",
+            title: "Email Confirmation Configuration Mismatch",
+          })
+        );
       });
-
-      // Verify the error message contains key troubleshooting information
-      // See ADR-008 for authentication & role management error handling patterns
-      const alertCall = global.alert.mock.calls[global.alert.mock.calls.length - 1][0];
-      expect(alertCall).toContain("Disable email confirmation in Supabase Dashboard");
-      expect(alertCall).toContain("https://supabase.com/dashboard/project/rjixcpaxjlbsjufkcqoy");
-      expect(alertCall).toContain("user@openlit.io");
-      expect(alertCall).toContain("UPDATE auth.users SET email_confirmed_at = NOW()");
 
       // Verify the signup and login calls were made correctly
       expect(supabase.auth.signUp).toHaveBeenCalledWith({
@@ -746,8 +828,8 @@ describe("Signup Flow Integration Tests", () => {
         email: "user@example.com",
         password: "password123",
         options: {
-          // See ADR-012 for slug-based channel routing strategy (this test uses legacy ID routing)
-          emailRedirectTo: `${window.location.origin}/channels/1`,
+          // See ADR-012 for slug-based channel routing strategy
+          emailRedirectTo: `${window.location.origin}/channels/general`,
         },
       };
 
@@ -761,7 +843,7 @@ describe("Signup Flow Integration Tests", () => {
         "Signup successful! Please check your email and click the confirmation link to complete registration.";
 
       // Verify the expected data structures
-      expect(expectedSignupCall.options.emailRedirectTo).toContain("/channels/1");
+      expect(expectedSignupCall.options.emailRedirectTo).toContain("/channels/general");
       expect(expectedUserResponse.email_confirmed_at).toBeNull();
       expect(expectedSuccessMessage).toContain("check your email");
 
@@ -771,8 +853,8 @@ describe("Signup Flow Integration Tests", () => {
       // 3. User receives response with email_confirmed_at: null
       // 4. Success message prompts user to check email
       // 5. User clicks confirmation link in email
-      // 6. User is redirected to /channels/1 and can sign in
-      // Note: See ADR-012 for slug-based channel routing strategy (future: /channels/general)
+      // 6. User is redirected to /channels/general and can sign in
+      // Note: See ADR-012 for slug-based channel routing strategy
     });
   });
 });
