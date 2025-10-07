@@ -12,15 +12,18 @@ body,
   padding: 0;
   overflow: hidden;
 }
+
 .channel-list {
   li a:before {
     content: '# ';
     opacity: 0.5;
   }
+
   li a:hover {
     opacity: 0.9;
   }
 }
+
 .Messages {
   overflow: auto;
   display: flex;
@@ -55,6 +58,7 @@ body,
     --chart-5: 27 87% 67%;
     --radius: 0.5rem;
   }
+
   .dark {
     --background: 222.2 84% 4.9%;
     --foreground: 210 40% 98%;
@@ -87,6 +91,7 @@ body,
   * {
     @apply border-border;
   }
+
   body {
     @apply bg-background text-foreground;
   }

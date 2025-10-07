@@ -83,7 +83,33 @@ Error: ${error.message}`)
           alert('Invalid email or password. Please check your credentials and try again.')
         } else if (error.message.includes('Email not confirmed')) {
           if (skipEmailConfirmation) {
-            alert('Authentication Error: Email confirmation is required but disabled in settings. Please contact administrator.')
+            alert(`Email Confirmation Configuration Mismatch
+
+The issue: Your local environment is configured to skip email confirmation, but your Supabase project still requires it.
+
+Quick fix options:
+1. Disable email confirmation in Supabase Dashboard:
+   → Go to https://supabase.com/dashboard/project/rjixcpaxjlbsjufkcqoy
+   → Authentication → Settings → Uncheck "Enable email confirmations"
+
+2. Or enable email confirmation locally:
+   → Set NEXT_PUBLIC_SKIP_EMAIL_CONFIRMATION="false" in .env.local
+   → Restart your development server
+
+3. For your specific account (${username}):
+   → Run in Supabase SQL Editor: UPDATE auth.users SET email_confirmed_at = NOW() WHERE email = '${username}';
+
+Need help? Check the console for diagnostic information.`)
+            
+            // Log diagnostic information to console
+            console.log('🔍 Email Confirmation Diagnostic Information:')
+            console.log('Local setting: NEXT_PUBLIC_SKIP_EMAIL_CONFIRMATION =', env.NEXT_PUBLIC_SKIP_EMAIL_CONFIRMATION)
+            console.log('Expected behavior: Auto-confirm users on signup')
+            console.log('Actual behavior: User created but not confirmed')
+            console.log('Root cause: Supabase dashboard still has email confirmations enabled')
+            console.log('\nTo import diagnostic utility:')
+            console.log('import { diagnoseEmailConfirmation } from "lib/emailConfirmationDiagnostic"')
+            console.log('await diagnoseEmailConfirmation()')
           } else {
             alert('Please check your email and click the confirmation link before signing in.')
           }

@@ -4,7 +4,7 @@
   "description": "Automatically suggests adding ADR references to code comments when JavaScript, TypeScript, or other code files are modified, following the pattern `// See ADR-XXX for rationale`",
   "version": "1",
   "when": {
-    "type": "fileEdited",
+    "type": "userTriggered",
     "patterns": [
       "**/*.js",
       "**/*.jsx",
