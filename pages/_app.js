@@ -1,8 +1,8 @@
 import '~/styles/style.scss'
 import React, { useState, useEffect } from 'react'
 import { useRouter } from 'next/router'
-import UserContext from 'lib/UserContext'
-import { supabase } from 'lib/Store'
+import UserContext from '~/lib/UserContext'
+import { supabase } from '~/lib/Store'
 import { jwtDecode } from 'jwt-decode'
 import { Toaster } from '~/components/ui/toaster'
 
@@ -20,18 +20,22 @@ export default function SupabaseSlackClone({ Component, pageProps }) {
       setSession(session)
       const currentUser = session?.user
       if (session) {
+        // See ADR-008 for authentication & role management via JWT claims
         const jwt = jwtDecode(session.access_token)
         currentUser.appRole = jwt.user_role
+        currentUser.workspace_id = jwt.workspace_id // See ADR-009 for workspace context in JWT claims
       }
       setUser(currentUser ?? null)
       setUserLoaded(!!currentUser)
       if (currentUser) {
+        // Default to channel #1 (protected channel - see product.md business rules)
         router.push('/channels/[id]', '/channels/1')
       }
     }
 
     supabase.auth.getSession().then(({ data: { session } }) => saveSession(session))
 
+    // See ADR-007 for real-time subscription strategy (auth state changes)
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(async (event, session) => {
@@ -52,6 +56,7 @@ export default function SupabaseSlackClone({ Component, pageProps }) {
   }
 
   return (
+    // See ADR-006 for component architecture patterns (context provider structure)
     <UserContext.Provider
       value={{
         userLoaded,
@@ -60,6 +65,7 @@ export default function SupabaseSlackClone({ Component, pageProps }) {
       }}
     >
       <Component {...pageProps} />
+      {/* See ADR-001 for UI framework choice (Shadcn UI components) */}
       <Toaster />
     </UserContext.Provider>
   )

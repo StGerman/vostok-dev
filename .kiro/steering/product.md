@@ -4,95 +4,84 @@ inclusion: always
 
 # Product Rules & Business Logic
 
-This is a **Vostok.Dev** LLM Agent toolkit - a real-time chat platform with AI agent integration capabilities for SMB clients.
+Real-time chat platform with role-based permissions. **Vostok.Dev** LLM Agent toolkit for SMB clients.
 
-## Feature Status & Implementation Rules
+## Critical Business Rules
 
-### ✅ Implemented Features
-- **Real-time messaging** - Use Supabase subscriptions for instant delivery
-- **Channel-based communication** - Multi-channel support with create/join
-- **JWT authentication** - Supabase Auth with role-based claims
-- **Permission system** - User/Admin roles with RLS enforcement
-- **Message management** - Self-deletion for users, full control for admins
+### Channel #1 Protection (NEVER VIOLATE)
+- Channel ID #1 is the default public channel - **CANNOT be deleted**
+- Hardcode protection in UI components AND RLS policies
+- Return clear error messages when deletion is attempted
 
-### 🚧 Planned Features (DO NOT IMPLEMENT)
-- **AI Agents** - Configurable agents responding in channels
-- **Document sharing** - File uploads with AI analysis
-
-## Authentication & Role System
-
-### Role Detection Logic
-
+### Role Detection (MANDATORY PATTERN)
 ```javascript
-// Email-based role detection - ALWAYS use this pattern
+// ALWAYS use this exact pattern for role detection
 const isAdmin = user.email?.includes('+supaadmin@');
 const isRegularUser = !isAdmin;
 // NOTE: +supamod@ role is DEPRECATED - remove if found
 ```
 
-## Critical Business Rules
+### Permission System
+- **Users**: Can only delete their own messages/channels (`user_id` match)
+- **Admins**: Full moderation powers (bypass ownership checks)
+- **RLS Enforcement**: All permissions enforced at database level, never in application code
 
-### Channel #1 Protection
-- Channel ID #1 is the public channel - **NEVER allow deletion**
-- Hardcode this protection in both UI and RLS policies
-- Show appropriate error messages when deletion is attempted
+## Required Implementation Patterns
 
-### Data Access Patterns
-- **ALWAYS use RLS policies** - Never implement app-level permission checks
-- **Real-time subscriptions** automatically respect user permissions
-- **JWT claims** determine role - decode token to check permissions
-
-### Message & Channel Ownership
-- Users can only delete content they created (except admins)
-- Track creator via `user_id` foreign key in database
-- Admins bypass ownership checks for moderation
-
-## Development Requirements
-
-### Real-time Implementation
-- **MANDATORY**: All user-facing changes must have real-time updates
-- Use Supabase subscriptions for live data sync
-- **NO optimistic updates** - rely on real-time subscriptions (see ADR-003)
-
-### Permission Enforcement
-- Check permissions in UI (hide/disable actions)
-- Enforce permissions in RLS policies (security boundary)
-- Test with different user roles during development
-
-### Error Handling
-- Show clear permission error messages
-- Handle role detection failures gracefully
-- Provide fallback UI states for unauthorized actions
-
-## Code Patterns to Follow
-
-### Role Checking
+### Real-time Updates (MANDATORY)
 ```javascript
-// In components - check role for UI decisions
-const { user } = useUser();
-const isAdmin = user?.email?.includes('+supaadmin@');
-
-// In RLS policies - use JWT claims
-auth.jwt() ->> 'email' LIKE '%+supaadmin@%'
-```
-
-### Permission Guards
-```javascript
-// Before destructive actions
-if (!isAdmin && item.user_id !== user.id) {
-  throw new Error('Insufficient permissions');
-}
-```
-
-### Real-time Subscriptions
-```javascript
-// Always include user context in subscriptions
+// All UI changes MUST use Supabase subscriptions
 supabase
-  .channel('messages')
+  .channel('table_changes')
   .on('postgres_changes', { 
     event: '*', 
     schema: 'public', 
     table: 'messages' 
   }, handleChange)
   .subscribe();
+
+// NO optimistic updates - wait for real-time response (see ADR-003)
 ```
+
+### Permission Checks
+```javascript
+// UI level - hide/disable unauthorized actions
+const canDelete = isAdmin || item.user_id === user.id;
+
+// RLS level - security boundary (use in policies)
+// Role-based permissions (see ADR-008)
+auth.jwt() ->> 'email' LIKE '%+supaadmin@%'
+
+// Workspace isolation (see ADR-009)
+workspace_id::text = auth.jwt() ->> 'workspace_id'
+
+// Before destructive actions
+if (!isAdmin && item.user_id !== user.id) {
+  throw new Error('Insufficient permissions');
+}
+```
+
+### Data Access Rules
+- **NEVER** implement app-level permission checks
+- **ALWAYS** use Row Level Security (RLS) policies
+- **JWT claims** determine user role via email pattern (ADR-008)
+- **JWT claims** provide workspace context for data isolation (ADR-009)
+- Real-time subscriptions automatically respect user permissions and workspace boundaries
+
+## Development Constraints
+
+### Feature Boundaries
+- ✅ **Implemented**: Real-time messaging, channels, JWT auth, role permissions
+- 🚫 **DO NOT IMPLEMENT**: AI agents, document sharing (planned features)
+
+### Error Handling Requirements
+- Show specific permission error messages
+- Handle role detection failures gracefully
+- Provide fallback UI states for unauthorized users
+- Test with both admin (`+supaadmin@`) and regular user accounts
+
+### Code Quality Standards
+- Reference ADRs in comments: `// See ADR-003 for rationale`
+- Use `useUser()` hook for user context access
+- Track ownership via `user_id` foreign keys
+- Validate environment variables before database operations
