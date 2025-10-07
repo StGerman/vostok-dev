@@ -8,6 +8,7 @@ Status: [Proposed | Accepted | Deprecated]
 [What forces this decision - constraints, requirements, pain points]
 
 Describe the architectural, technical, or business context that necessitates this decision. Include:
+
 - Current pain points or limitations
 - Requirements driving the need for change
 - Constraints (technical, business, timeline)
@@ -22,10 +23,11 @@ State the decision clearly and concisely. Use active voice and be specific about
 ## Rationale
 
 - Primary benefit with data/metrics
-- Key tradeoff analysis  
+- Key tradeoff analysis
 - Why this beats alternatives
 
 Explain why this decision was made:
+
 - List the primary benefits (quantify with data/metrics when possible)
 - Analyze key tradeoffs being made
 - Compare against alternatives and explain why they were rejected
@@ -34,11 +36,13 @@ Explain why this decision was made:
 ## Consequences
 
 **Positive**: [specific benefits]
+
 - Benefit 1 with measurable impact
 - Benefit 2 with timeline expectations
 - Benefit 3 with cost/effort savings
 
 **Negative**: [costs and mitigations]
+
 - Cost/limitation 1 and how we'll mitigate it
 - Cost/limitation 2 and acceptance criteria
 - Technical debt incurred and paydown plan
@@ -57,6 +61,7 @@ const exampleImplementation = () => {
 ```
 
 Include:
+
 - Code patterns to follow
 - Configuration changes required
 - Migration steps if applicable

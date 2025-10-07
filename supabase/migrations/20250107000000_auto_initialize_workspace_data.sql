@@ -2,6 +2,7 @@
 -- This migration enhances the handle_new_user trigger to create default channels
 -- and welcome messages when a new workspace is created
 -- See ADR-009 for workspace context rationale
+-- See ADR-010 for workspace initialization strategy rationale
 
 -- Enhanced handle_new_user function that creates default workspace data
 CREATE OR REPLACE FUNCTION public.handle_new_user() 

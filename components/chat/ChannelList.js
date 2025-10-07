@@ -1,5 +1,5 @@
-import { ScrollArea } from '~/components/ui/scroll-area'
-import ChannelButton from './ChannelButton'
+import { ScrollArea } from "~/components/ui/scroll-area";
+import ChannelButton from "./ChannelButton";
 
 export default function ChannelList({ channels, activeChannelId, onChannelSelect }) {
   return (
@@ -10,10 +10,11 @@ export default function ChannelList({ channels, activeChannelId, onChannelSelect
             key={channel.id}
             channel={channel}
             isActive={channel.id === activeChannelId}
-            onSelect={() => onChannelSelect(channel.id)}
+            // See ADR-012 for slug-based routing - pass slug instead of ID
+            onSelect={() => onChannelSelect(channel.slug)}
           />
         ))}
       </div>
     </ScrollArea>
-  )
+  );
 }

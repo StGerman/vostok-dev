@@ -1,7 +1,7 @@
-import { LogOut } from 'lucide-react';
-import { Avatar, AvatarFallback } from '~/components/ui/avatar';
-import { Button } from '~/components/ui/button';
-import { getInitials } from '~/lib/helpers';
+import { LogOut } from "lucide-react";
+import { Avatar, AvatarFallback } from "~/components/ui/avatar";
+import { Button } from "~/components/ui/button";
+import { getInitials } from "~/lib/helpers";
 
 export default function UserFooter({ user, onLogout }) {
   return (

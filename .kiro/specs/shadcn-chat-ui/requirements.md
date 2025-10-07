@@ -7,6 +7,7 @@ This feature rebuilds the existing channel-based chat interface using Shadcn UI 
 ## Related Architecture Decisions
 
 These requirements implement decisions documented in:
+
 - [ADR-001: UI Framework Choice](../../docs/adr/adr-001-ui-framework-choice.md) - Shadcn UI adoption rationale
 - [ADR-002: Mobile-First Responsive Strategy](../../docs/adr/adr-002-mobile-first-responsive-strategy.md) - Mobile Sheet navigation
 - [ADR-003: No Optimistic Updates](../../docs/adr/adr-003-no-optimistic-updates.md) - Real-time subscription approach
@@ -16,6 +17,7 @@ These requirements implement decisions documented in:
 ## Scope Notes
 
 **MVP (Must Have):**
+
 - Mobile-first layout structure with Sheet for mobile navigation
 - Channel list display
 - Message list display
@@ -26,6 +28,7 @@ These requirements implement decisions documented in:
 - Channel header with actions (MoreVertical menu)
 
 **Out of Scope:**
+
 - Channel search functionality
 - Unread badges
 

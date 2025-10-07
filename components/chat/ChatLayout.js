@@ -1,10 +1,10 @@
-import { useState, useEffect } from 'react'
-import { Menu, Plus, LogOut, Hash, Settings } from 'lucide-react'
-import { Sheet, SheetTrigger, SheetContent } from '~/components/ui/sheet'
-import { Button } from '~/components/ui/button'
-import { Dialog, DialogContent, DialogTrigger } from '~/components/ui/dialog'
-import UserManagement from '~/components/UserManagement'
-import { supabase } from '~/lib/Store'
+import { useState, useEffect } from "react";
+import { Menu, Plus, LogOut, Hash, Settings } from "lucide-react";
+import { Sheet, SheetTrigger, SheetContent } from "~/components/ui/sheet";
+import { Button } from "~/components/ui/button";
+import { Dialog, DialogContent, DialogTrigger } from "~/components/ui/dialog";
+import UserManagement from "~/components/UserManagement";
+import { supabase } from "~/lib/Store";
 
 // See ADR-001 for UI framework choice rationale (Shadcn UI components)
 // See ADR-006 for component architecture patterns (atomic design structure)
@@ -20,81 +20,81 @@ export default function ChatLayout({
   onLogout,
   onNewChannel,
   onChannelSelect,
-  children
+  children,
 }) {
-  const [isSheetOpen, setIsSheetOpen] = useState(false)
-  const [isOwner, setIsOwner] = useState(false)
-  const [workspaceName, setWorkspaceName] = useState('')
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [isOwner, setIsOwner] = useState(false);
+  const [workspaceName, setWorkspaceName] = useState("");
 
   // Check if current user is workspace owner and load workspace name
   // See ADR-009 for workspace context in JWT claims (future optimization: move to JWT)
   useEffect(() => {
-    let workspaceSubscription = null
+    let workspaceSubscription = null;
 
     const checkOwnershipAndLoadWorkspace = async () => {
-      if (!user?.id) return
+      if (!user?.id) return;
 
       try {
         // See ADR-008 for authentication & role management patterns
         const { data: membership, error } = await supabase
-          .from('workspace_members')
-          .select('role, workspace_id, workspaces!inner(name)')
-          .eq('user_id', user.id)
-          .single()
+          .from("workspace_members")
+          .select("role, workspace_id, workspaces!inner(name)")
+          .eq("user_id", user.id)
+          .single();
 
         if (!error) {
-          if (membership?.role === 'owner') {
-            setIsOwner(true)
+          if (membership?.role === "owner") {
+            setIsOwner(true);
           }
-          setWorkspaceName(membership?.workspaces?.name || '')
+          setWorkspaceName(membership?.workspaces?.name || "");
 
           // Set up real-time subscription for workspace name changes
           // See ADR-007 for real-time subscription strategy
           workspaceSubscription = supabase
-            .channel('workspace_changes')
+            .channel("workspace_changes")
             .on(
-              'postgres_changes',
+              "postgres_changes",
               {
-                event: 'UPDATE',
-                schema: 'public',
-                table: 'workspaces',
-                filter: `id=eq.${membership.workspace_id}`
+                event: "UPDATE",
+                schema: "public",
+                table: "workspaces",
+                filter: `id=eq.${membership.workspace_id}`,
               },
-              (payload) => {
+              payload => {
                 if (payload.new?.name) {
-                  setWorkspaceName(payload.new.name)
+                  setWorkspaceName(payload.new.name);
                 }
               }
             )
-            .subscribe()
+            .subscribe();
         }
       } catch (err) {
-        console.error('Error checking ownership:', err)
+        console.error("Error checking ownership:", err);
       }
-    }
+    };
 
-    checkOwnershipAndLoadWorkspace()
+    checkOwnershipAndLoadWorkspace();
 
     // Cleanup subscription on unmount
     return () => {
       try {
         if (workspaceSubscription) {
-          workspaceSubscription.unsubscribe()
+          workspaceSubscription.unsubscribe();
         }
       } catch (error) {
-        console.warn('Error during workspace subscription cleanup:', error)
+        console.warn("Error during workspace subscription cleanup:", error);
       }
-    }
-  }, [user?.id])
+    };
+  }, [user?.id]);
 
-  const handleChannelSelect = (channelId) => {
+  const handleChannelSelect = channelId => {
     // Navigate to selected channel and close Sheet on mobile
     // See ADR-002 for mobile Sheet navigation pattern
     if (onChannelSelect) {
-      onChannelSelect(channelId)
+      onChannelSelect(channelId);
     }
-    setIsSheetOpen(false)
-  }
+    setIsSheetOpen(false);
+  };
 
   return (
     <div className="flex h-screen">
@@ -104,7 +104,7 @@ export default function ChatLayout({
         <div className="p-4 border-b">
           <div className="mb-3">
             <h1 className="text-lg font-bold truncate" title={workspaceName}>
-              {workspaceName || 'My Workspace'}
+              {workspaceName || "My Workspace"}
             </h1>
             <p className="text-xs text-muted-foreground">Workspace</p>
           </div>
@@ -138,8 +138,9 @@ export default function ChatLayout({
             {channels?.map(channel => (
               <button
                 key={channel.id}
-                className={`w-full flex items-center gap-2 px-3 py-2 rounded-md text-sm hover:bg-accent transition-colors ${channel.id === activeChannelId ? 'bg-accent font-medium' : ''
-                  }`}
+                className={`w-full flex items-center gap-2 px-3 py-2 rounded-md text-sm hover:bg-accent transition-colors ${
+                  channel.id === activeChannelId ? "bg-accent font-medium" : ""
+                }`}
                 onClick={() => handleChannelSelect(channel.id)}
               >
                 <Hash className="h-4 w-4 text-muted-foreground" />
@@ -153,9 +154,7 @@ export default function ChatLayout({
         <div className="p-4 border-t">
           <div className="flex items-center gap-2">
             <div className="h-8 w-8 rounded-full bg-accent flex items-center justify-center">
-              <span className="text-sm font-medium">
-                {user?.email?.charAt(0)?.toUpperCase() || 'U'}
-              </span>
+              <span className="text-sm font-medium">{user?.email?.charAt(0)?.toUpperCase() || "U"}</span>
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium truncate">{user?.email}</p>
@@ -170,11 +169,7 @@ export default function ChatLayout({
       {/* Mobile Sheet - See ADR-002 for mobile navigation pattern */}
       <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
         <SheetTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="absolute top-4 left-4 z-50 md:hidden"
-          >
+          <Button variant="ghost" size="icon" className="absolute top-4 left-4 z-50 md:hidden">
             <Menu className="h-4 w-4" />
           </Button>
         </SheetTrigger>
@@ -183,7 +178,7 @@ export default function ChatLayout({
           <div className="p-4 border-b">
             <div className="mb-3">
               <h1 className="text-lg font-bold truncate" title={workspaceName}>
-                {workspaceName || 'My Workspace'}
+                {workspaceName || "My Workspace"}
               </h1>
               <p className="text-xs text-muted-foreground">Workspace</p>
             </div>
@@ -217,8 +212,9 @@ export default function ChatLayout({
               {channels?.map(channel => (
                 <button
                   key={channel.id}
-                  className={`w-full flex items-center gap-2 px-3 py-2 rounded-md text-sm hover:bg-accent transition-colors ${channel.id === activeChannelId ? 'bg-accent font-medium' : ''
-                    }`}
+                  className={`w-full flex items-center gap-2 px-3 py-2 rounded-md text-sm hover:bg-accent transition-colors ${
+                    channel.id === activeChannelId ? "bg-accent font-medium" : ""
+                  }`}
                   onClick={() => handleChannelSelect(channel.id)}
                 >
                   <Hash className="h-4 w-4 text-muted-foreground" />
@@ -232,9 +228,7 @@ export default function ChatLayout({
           <div className="p-4 border-t">
             <div className="flex items-center gap-2">
               <div className="h-8 w-8 rounded-full bg-accent flex items-center justify-center">
-                <span className="text-sm font-medium">
-                  {user?.email?.charAt(0)?.toUpperCase() || 'U'}
-                </span>
+                <span className="text-sm font-medium">{user?.email?.charAt(0)?.toUpperCase() || "U"}</span>
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium truncate">{user?.email}</p>
@@ -248,9 +242,7 @@ export default function ChatLayout({
       </Sheet>
 
       {/* Main Chat Area */}
-      <div className="flex-1 flex flex-col">
-        {children}
-      </div>
+      <div className="flex-1 flex flex-col">{children}</div>
     </div>
-  )
+  );
 }

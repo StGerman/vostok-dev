@@ -1,5 +1,5 @@
-import { Hash } from 'lucide-react'
-import { cn } from '~/lib/utils'
+import { Hash } from "lucide-react";
+import { cn } from "~/lib/utils";
 
 export default function ChannelButton({ channel, isActive, onSelect }) {
   return (
@@ -14,5 +14,5 @@ export default function ChannelButton({ channel, isActive, onSelect }) {
       <Hash className="h-4 w-4 text-muted-foreground" />
       <span className="flex-1 text-left">{channel.slug}</span>
     </button>
-  )
+  );
 }

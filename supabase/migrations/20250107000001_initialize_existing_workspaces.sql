@@ -1,6 +1,7 @@
 -- Initialize existing workspaces with default channels and messages
 -- This migration adds default channels to any existing workspaces that don't have them
 -- See ADR-009 for workspace context rationale
+-- See ADR-010 for workspace initialization strategy rationale
 
 -- Helper function to initialize a workspace with default channels
 CREATE OR REPLACE FUNCTION public.initialize_workspace_defaults(

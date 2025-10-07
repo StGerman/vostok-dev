@@ -5,12 +5,14 @@ This directory contains basic happy path tests for the core functionality of the
 ## Test Coverage
 
 ### Authentication Tests (`auth.test.js`)
+
 - ✅ Successful login with valid credentials
-- ✅ Successful signup with valid credentials  
+- ✅ Successful signup with valid credentials
 - ✅ Email format validation
 - ✅ Required field validation
 
 ### Chat Tests (`chat.test.js`)
+
 - ✅ Display messages in channel
 - ✅ Display channel navigation
 - ✅ Send messages with Enter key
@@ -36,6 +38,7 @@ npm test chat.test.js
 ## Test Setup
 
 The tests use:
+
 - **Jest** - Test framework
 - **React Testing Library** - Component testing utilities
 - **@testing-library/user-event** - User interaction simulation
@@ -58,16 +61,16 @@ When adding new features, follow these patterns:
 ## Test Structure
 
 ```javascript
-describe('Feature Name - Happy Path', () => {
+describe("Feature Name - Happy Path", () => {
   beforeEach(() => {
     // Reset mocks
-    jest.clearAllMocks()
-  })
+    jest.clearAllMocks();
+  });
 
-  test('should do something successfully', async () => {
+  test("should do something successfully", async () => {
     // Arrange - Set up test data and mocks
     // Act - Perform user actions
     // Assert - Verify expected outcomes
-  })
-})
+  });
+});
 ```

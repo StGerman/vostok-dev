@@ -10,11 +10,9 @@ export default function MessageItem({ message }) {
           {/* See ADR-008 for authentication patterns (author fallback to email) */}
           {message.author?.username || message.author?.email}
         </span>
-        <span className="text-xs text-muted-foreground">
-          {new Date(message.inserted_at).toLocaleTimeString()}
-        </span>
+        <span className="text-xs text-muted-foreground">{new Date(message.inserted_at).toLocaleTimeString()}</span>
       </div>
       <p className="text-sm">{message.message}</p>
     </div>
-  )
+  );
 }

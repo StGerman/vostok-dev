@@ -1,35 +1,35 @@
-import '@testing-library/jest-dom'
+import "@testing-library/jest-dom";
 
 // Suppress React act() warnings in tests
-const originalError = console.error
+const originalError = console.error;
 beforeAll(() => {
   console.error = (...args) => {
     if (
-      typeof args[0] === 'string' &&
-      args[0].includes('Warning: An update to') &&
-      args[0].includes('was not wrapped in act')
+      typeof args[0] === "string" &&
+      args[0].includes("Warning: An update to") &&
+      args[0].includes("was not wrapped in act")
     ) {
-      return
+      return;
     }
-    originalError.call(console, ...args)
-  }
-})
+    originalError.call(console, ...args);
+  };
+});
 
 afterAll(() => {
-  console.error = originalError
-})
+  console.error = originalError;
+});
 
 // Mock DOM methods not available in jsdom
-Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
+Object.defineProperty(HTMLElement.prototype, "scrollIntoView", {
   value: jest.fn(),
-  writable: true
-})
+  writable: true,
+});
 
 // Mock fetch for auth settings
-global.fetch = jest.fn()
+global.fetch = jest.fn();
 
 // Mock Supabase
-jest.mock('@supabase/supabase-js', () => ({
+jest.mock("@supabase/supabase-js", () => ({
   createClient: jest.fn(() => ({
     auth: {
       signInWithPassword: jest.fn(),
@@ -37,8 +37,8 @@ jest.mock('@supabase/supabase-js', () => ({
       signOut: jest.fn(),
       getSession: jest.fn(() => Promise.resolve({ data: { session: null } })),
       onAuthStateChange: jest.fn(() => ({
-        data: { subscription: { unsubscribe: jest.fn() } }
-      }))
+        data: { subscription: { unsubscribe: jest.fn() } },
+      })),
     },
     from: jest.fn(() => ({
       select: jest.fn().mockReturnThis(),
@@ -54,18 +54,18 @@ jest.mock('@supabase/supabase-js', () => ({
       subscribe: jest.fn(),
     })),
     removeChannel: jest.fn(),
-  }))
-}))
+  })),
+}));
 
 // Mock Next.js router
-jest.mock('next/router', () => ({
+jest.mock("next/router", () => ({
   useRouter: () => ({
     push: jest.fn(),
-    query: { id: '1' },
+    query: { id: "1" },
   }),
-}))
+}));
 
 // Mock environment variables
-process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://test.supabase.co'
-process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = 'test-key'
-process.env.NEXT_PUBLIC_SKIP_EMAIL_CONFIRMATION = 'true'
+process.env.NEXT_PUBLIC_SUPABASE_URL = "https://test.supabase.co";
+process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "test-key";
+process.env.NEXT_PUBLIC_SKIP_EMAIL_CONFIRMATION = "true";
