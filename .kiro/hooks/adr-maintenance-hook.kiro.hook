@@ -1,5 +1,5 @@
 {
-  "enabled": false,
+  "enabled": true,
   "name": "ADR Maintenance & Linking",
   "description": "Monitors changes to Architecture Decision Records (ADRs), design documents, README, and tech documentation to ensure ADRs are properly maintained and cross-referenced with related documentation",
   "version": "1",
@@ -12,7 +12,8 @@
       ".kiro/tech.md",
       ".kiro/structure.md",
       ".kiro/product.md",
-      "design_guidelines.md"
+      "design_guidelines.md",
+      ".kiro/**/*.md"
     ]
   },
   "then": {

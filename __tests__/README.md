@@ -1,25 +1,38 @@
 # Test Suite
 
-This directory contains basic happy path tests for the core functionality of the Slack clone application.
+This directory implements a comprehensive testing strategy for the real-time chat application, covering unit tests, integration tests, and security validation. The testing approach follows [ADR-022: Testing Strategy](../docs/adr/adr-022-testing-strategy.md).
 
 ## Test Coverage
 
-### Authentication Tests (`auth.test.js`)
+### Authentication Tests (`auth-shadcn.test.js`)
 
-- ✅ Successful login with valid credentials
-- ✅ Successful signup with valid credentials
-- ✅ Email format validation
-- ✅ Required field validation
+- ✅ Successful login with slug-based redirect
+- ✅ Form validation (email format, required fields)
+- ✅ Connection status display
+- ✅ Session management and auto-redirect
+- ✅ Error handling with toast notifications
+- ✅ Role-based authentication patterns
 
 ### Chat Tests (`chat.test.js`)
 
-- ✅ Display messages in channel
-- ✅ Display channel navigation
-- ✅ Send messages with Enter key
-- ✅ Prevent sending empty messages
-- ✅ Clear input after sending
-- ✅ Display user information
-- ✅ Handle real-time updates
+- ✅ Real-time message display and updates
+- ✅ Channel navigation and switching
+- ✅ Message input with keyboard shortcuts
+- ✅ User interaction patterns
+- ✅ Empty state handling
+
+### Integration Tests
+
+- ✅ Workspace management and isolation
+- ✅ Email confirmation workflows
+- ✅ Signup integration flows
+- ✅ Real-time subscription behavior
+
+### Security Tests
+
+- ✅ Role-based permission enforcement
+- ✅ Workspace isolation validation
+- ✅ RLS policy compliance
 
 ## Running Tests
 
@@ -30,47 +43,100 @@ npm test
 # Run tests in watch mode (for development)
 npm run test:watch
 
-# Run specific test file
-npm test auth.test.js
+# Run specific test suites
+npm run test:unit          # Component and utility tests
+npm run test:integration   # Real-time and data flow tests
+npm run test:coverage      # Generate coverage report with thresholds
+
+# Run specific test files
+npm test auth-shadcn.test.js
 npm test chat.test.js
+npm test workspace-management.test.js
 ```
 
 ## Test Setup
 
 The tests use:
 
-- **Jest** - Test framework
+- **Jest** - Test framework with Next.js integration
 - **React Testing Library** - Component testing utilities
 - **@testing-library/user-event** - User interaction simulation
+- **jest-silent-reporter** - Clean test output
 
-### Mocks
+### Mocks and Configuration
 
-- **Supabase client** - Mocked for database operations
-- **Next.js router** - Mocked for navigation
-- **Environment variables** - Set for testing environment
+- **Supabase client** - Comprehensive mocking in `jest.setup.js`
+- **Next.js router** - Navigation and routing mocks
+- **Shadcn UI components** - Toast and dialog mocking
+- **Environment variables** - Test environment configuration
+- **DOM methods** - ScrollIntoView and other browser APIs
+
+### Test Environment
+
+- **jsdom** - Browser environment simulation
+- **Module aliases** - `~/` path resolution matching Next.js
+- **Silent reporting** - Focused test output with summary
 
 ## Adding New Tests
 
-When adding new features, follow these patterns:
+When adding new features, follow these patterns documented in [ADR-022](../docs/adr/adr-022-testing-strategy.md):
 
-1. **Happy path focus** - Test the main success scenarios
-2. **User interactions** - Use `userEvent` for realistic interactions
-3. **Async operations** - Use `waitFor` for async state changes
-4. **Mock external dependencies** - Keep tests isolated and fast
-
-## Test Structure
+### Test Documentation Standards
 
 ```javascript
-describe("Feature Name - Happy Path", () => {
+/**
+ * @adr ADR-022
+ * @requirement Feature description from requirements.md
+ */
+test("should perform expected behavior", async () => {
+  // Test implementation
+});
+```
+
+### Testing Patterns
+
+1. **Comprehensive Coverage** - Test success, error, and edge cases
+2. **Real-time Features** - Mock Supabase subscriptions and test event handling
+3. **Role-based Permissions** - Test admin vs regular user scenarios
+4. **Accessibility** - Verify keyboard navigation and ARIA attributes
+5. **Performance** - Monitor render times for large datasets
+6. **Error Recovery** - Test network failures and user feedback
+
+### Test Structure
+
+```javascript
+describe("Feature Name - Comprehensive Test Suite", () => {
   beforeEach(() => {
-    // Reset mocks
     jest.clearAllMocks();
+    // Reset specific mocks for this test suite
   });
 
-  test("should do something successfully", async () => {
-    // Arrange - Set up test data and mocks
-    // Act - Perform user actions
-    // Assert - Verify expected outcomes
+  describe("Success Scenarios", () => {
+    test("should handle main success path", async () => {
+      // Arrange - Set up test data and mocks
+      // Act - Perform user actions
+      // Assert - Verify expected outcomes
+    });
+  });
+
+  describe("Error Handling", () => {
+    test("should handle network failures gracefully", async () => {
+      // Test error scenarios and recovery
+    });
+  });
+
+  describe("Role-based Permissions", () => {
+    test("should enforce admin vs regular user permissions", async () => {
+      // Test permission enforcement
+    });
   });
 });
 ```
+
+### Quality Standards
+
+- **ADR References** - Link tests to architectural decisions
+- **Requirement Traceability** - Reference specific requirements
+- **Mock Isolation** - Reset mocks between tests
+- **Async Handling** - Proper `waitFor` usage for real-time features
+- **User-centric Testing** - Focus on user interactions over implementation details
