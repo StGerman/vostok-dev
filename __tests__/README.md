@@ -1,6 +1,6 @@
 # Test Suite
 
-This directory implements a comprehensive testing strategy for the real-time chat application, covering unit tests, integration tests, and security validation. The testing approach follows [ADR-022: Testing Strategy](../docs/adr/adr-022-testing-strategy.md).
+This directory implements a comprehensive testing strategy for the real-time chat application, covering unit tests, integration tests, and security validation. The testing approach follows [ADR-014: Testing Strategy](../docs/adr/adr-014-testing-strategy.md).
 
 ## Test Coverage
 
@@ -79,13 +79,13 @@ The tests use:
 
 ## Adding New Tests
 
-When adding new features, follow these patterns documented in [ADR-022](../docs/adr/adr-022-testing-strategy.md):
+When adding new features, follow these patterns documented in [ADR-014](../docs/adr/adr-014-testing-strategy.md):
 
 ### Test Documentation Standards
 
 ```javascript
 /**
- * @adr ADR-022
+ * @adr ADR-014
  * @requirement Feature description from requirements.md
  */
 test("should perform expected behavior", async () => {

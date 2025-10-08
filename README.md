@@ -59,7 +59,7 @@ Key decisions documented in `docs/adr/`:
 - [ADR-003: No Optimistic Updates](./docs/adr/adr-003-no-optimistic-updates.md) - Real-time strategy
 - [ADR-008: Authentication & Role Management](./docs/adr/adr-008-authentication-role-management.md) - Email-based roles
 - [ADR-013: Mobile Tab Bar Navigation](./docs/adr/adr-013-mobile-tab-bar-navigation-strategy.md) - Multi-context mobile navigation
-- [ADR-022: Testing Strategy](./docs/adr/adr-022-testing-strategy.md) - Test approach
+- [ADR-014: Testing Strategy](./docs/adr/adr-014-testing-strategy.md) - Test approach
 
 ```
 components/    # UI components

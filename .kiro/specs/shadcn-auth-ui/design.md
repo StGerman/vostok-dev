@@ -1,5 +1,11 @@
 # Design Document
 
+## Related ADRs
+
+- [ADR-001: UI Framework Choice](../../docs/adr/adr-001-ui-framework-choice.md) - Shadcn UI components foundation
+- [ADR-012: Slug-Based Channel Routing](../../docs/adr/adr-012-slug-based-channel-routing.md) - Redirect logic implementation
+- [ADR-014: Testing Strategy](../../docs/adr/adr-014-testing-strategy.md) - Comprehensive testing patterns used in auth test suite
+
 ## Overview
 
 This design document outlines the simplified approach for migrating the existing login/sign-up flow to Shadcn UI components. The implementation uses React Hook Form for validation and a single loading state. Total implementation: ~80 lines in one file.

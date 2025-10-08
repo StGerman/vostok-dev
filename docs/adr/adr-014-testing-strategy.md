@@ -1,4 +1,4 @@
-# ADR-022: Comprehensive Testing Strategy
+# ADR-014: Comprehensive Testing Strategy
 
 Date: 2025-01-07
 Status: Accepted
@@ -75,7 +75,7 @@ Expand current Jest setup with comprehensive component testing:
 
 ```javascript
 /**
- * @adr ADR-022
+ * @adr ADR-014
  * @requirement Real-time message display
  */
 describe("MessageList Component", () => {
@@ -112,7 +112,7 @@ Test Supabase subscription behavior:
 
 ```javascript
 /**
- * @adr ADR-022, ADR-007
+ * @adr ADR-014, ADR-007
  * @requirement Real-time subscription management
  */
 describe("useStore Real-time Integration", () => {
@@ -147,7 +147,7 @@ Test admin vs regular user behavior:
 
 ```javascript
 /**
- * @adr ADR-022, ADR-008
+ * @adr ADR-014, ADR-008
  * @requirement Role-based message deletion
  */
 describe("Message Deletion Permissions", () => {
@@ -177,7 +177,7 @@ Ensure Shadcn components meet accessibility standards:
 
 ```javascript
 /**
- * @adr ADR-022, ADR-001
+ * @adr ADR-014, ADR-001
  * @requirement Accessibility compliance
  */
 describe("Accessibility Standards", () => {
@@ -208,7 +208,7 @@ Monitor component render performance:
 
 ```javascript
 /**
- * @adr ADR-022
+ * @adr ADR-014
  * @requirement Performance monitoring
  */
 describe("Performance Standards", () => {
@@ -234,7 +234,7 @@ Test error scenarios and recovery:
 
 ```javascript
 /**
- * @adr ADR-022
+ * @adr ADR-014
  * @requirement Error handling and recovery
  */
 describe("Error Handling", () => {

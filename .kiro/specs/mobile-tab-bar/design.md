@@ -9,6 +9,7 @@
 - [ADR-008: Authentication Role Management](../../docs/adr/adr-008-authentication-role-management.md) - Role detection for More menu options  
 - [ADR-009: Workspace Context in JWT](../../docs/adr/adr-009-workspace-context-in-jwt.md) - Workspace isolation for entity lists
 - [ADR-013: Mobile Tab Bar Navigation Strategy](../../docs/adr/adr-013-mobile-tab-bar-navigation-strategy.md) - Architectural foundation for this implementation
+- [ADR-014: Testing Strategy](../../docs/adr/adr-014-testing-strategy.md) - Comprehensive testing patterns used in mobile tab bar test suite
 
 ## Overview
 
