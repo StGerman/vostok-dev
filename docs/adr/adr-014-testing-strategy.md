@@ -316,4 +316,6 @@ Update CI pipeline to enforce testing standards:
 - [Existing Test Examples](../../__tests__/auth-shadcn.test.js) - Patterns to follow
 - [ADR-007: Real-Time Subscription Strategy](./adr-007-real-time-subscription-strategy.md) - Testing real-time features
 - [ADR-008: Authentication & Role Management](./adr-008-authentication-role-management.md) - Role-based testing patterns
+- [ADR-011: Authentication Form Simplification](./adr-011-authentication-form-simplification.md) - Simplified testing approach for auth forms
+- [ADR-013: Mobile Tab Bar Navigation Strategy](./adr-013-mobile-tab-bar-navigation-strategy.md) - Example implementation with comprehensive test coverage
 - [Quality Gates Documentation](../../.kiro/steering/quality_gates.md) - Testing requirements and standards

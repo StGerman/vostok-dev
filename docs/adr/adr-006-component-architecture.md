@@ -232,7 +232,7 @@ components/chat/
 - **Clear Naming**: Component names indicate their purpose
 - **TypeScript**: Interfaces document expected props
 - **Documentation**: Each component has clear responsibility
-- **Testing**: Unit tests for atoms, integration tests for molecules
+- **Testing**: Unit tests for atoms, integration tests for molecules (see [ADR-014: Testing Strategy](./adr-014-testing-strategy.md))
 
 ## Alternative Considered: Flat Structure
 

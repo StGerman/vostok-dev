@@ -60,6 +60,7 @@ Key decisions documented in `docs/adr/`:
 - [ADR-008: Authentication & Role Management](./docs/adr/adr-008-authentication-role-management.md) - Email-based roles
 - [ADR-013: Mobile Tab Bar Navigation](./docs/adr/adr-013-mobile-tab-bar-navigation-strategy.md) - Multi-context mobile navigation
 - [ADR-014: Testing Strategy](./docs/adr/adr-014-testing-strategy.md) - Test approach
+- [ADR-017: Error Handling & User Feedback Strategy](./docs/adr/adr-017-error-handling-user-feedback-strategy.md) - Unified error handling
 
 ```
 components/    # UI components

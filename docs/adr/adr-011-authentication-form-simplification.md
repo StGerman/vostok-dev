@@ -15,7 +15,7 @@ The authentication form needs to be migrated to Shadcn UI components while maint
 
 ## Decision
 
-We will simplify the authentication form to use a single `isLoading` boolean state combined with React Hook Form for validation and Sonner toast notifications for error handling.
+We will simplify the authentication form to use a single `isLoading` boolean state combined with React Hook Form for validation and Shadcn toast notifications for error handling.
 
 ## Rationale
 
@@ -23,7 +23,7 @@ We will simplify the authentication form to use a single `isLoading` boolean sta
 
 - **Development Speed**: 2-3 days vs 2-3 weeks implementation time
 - **Code Reduction**: 61% fewer lines of code (400 → 155 lines)
-- **Maintenance**: Leverages battle-tested libraries (React Hook Form, Sonner)
+- **Maintenance**: Leverages battle-tested libraries (React Hook Form, Shadcn toast)
 - **Reliability**: Fewer custom states = fewer edge cases and bugs
 - **Developer Experience**: Standard patterns familiar to React developers
 
@@ -61,7 +61,7 @@ const [isLoading, setIsLoading] = useState(false);
 // - Error display
 // - Submit enablement
 
-// Sonner Toast handles:
+// Shadcn Toast handles:
 // - Error notifications
 // - Success messages
 // - Auto-dismiss timing
@@ -108,12 +108,12 @@ const onSubmit = async data => {
 - **Better Maintainability**: Standard React patterns, proven libraries
 - **Improved Reliability**: Fewer custom states = fewer edge cases
 - **Enhanced DX**: Familiar patterns for React developers
-- **Easier Testing**: 2 essential tests vs 12 complex scenarios
+- **Easier Testing**: 2 essential tests vs 12 complex scenarios (see [ADR-014: Testing Strategy](./adr-014-testing-strategy.md))
 
 ### Negative
 
 - **Less Granular Control**: Cannot customize every micro-interaction
-- **Library Dependencies**: Depends on React Hook Form and Sonner
+- **Library Dependencies**: Depends on React Hook Form and Shadcn toast
 - **Reduced State Visibility**: Less detailed state information for debugging
 - **Potential Feature Limitations**: Some advanced UX patterns harder to implement
 
@@ -128,14 +128,14 @@ const onSubmit = async data => {
 
 ### Phase 1: Core Implementation (2-3 days)
 
-1. Install React Hook Form and Sonner
+1. Install React Hook Form and Shadcn toast components
 2. Create simplified field components (EmailField, PasswordField)
 3. Replace main auth page with single-state implementation
 4. Migrate existing error handling to toast notifications
 
 ### Phase 2: Testing & Refinement (1 day)
 
-1. Create essential happy path tests
+1. Create essential happy path tests (following [ADR-014: Testing Strategy](./adr-014-testing-strategy.md))
 2. Test error scenarios and edge cases
 3. Verify all existing functionality preserved
 4. Fix any issues discovered during testing
@@ -152,8 +152,8 @@ const onSubmit = async data => {
 
 ```
 Before: Custom state machine + validation = ~15KB
-After: React Hook Form + Sonner = ~12KB
-Net savings: ~3KB gzipped
+After: React Hook Form + Shadcn toast = ~10KB
+Net savings: ~5KB gzipped
 ```
 
 ### Runtime Performance
@@ -167,12 +167,13 @@ Net savings: ~3KB gzipped
 - [ADR-001: UI Framework Choice](./adr-001-ui-framework-choice.md) - Shadcn UI adoption that this implements
 - [ADR-006: Component Architecture](./adr-006-component-architecture.md) - Component patterns this follows
 - [ADR-008: Authentication & Role Management](./adr-008-authentication-role-management.md) - Auth logic this preserves
+- [ADR-017: Error Handling & User Feedback Strategy](./adr-017-error-handling-user-feedback-strategy.md) - Unified toast system decision
 
 ## Success Metrics
 
 - **Development Time**: Complete migration in ≤3 days
 - **Code Reduction**: Achieve ≥50% line count reduction
-- **Test Coverage**: Maintain 100% happy path coverage with ≤3 test scenarios
+- **Test Coverage**: Maintain 100% happy path coverage with ≤3 test scenarios (per [ADR-014: Testing Strategy](./adr-014-testing-strategy.md))
 - **Functionality**: Preserve all existing auth features
 - **Performance**: Maintain <2s Time to Interactive on 3G
 

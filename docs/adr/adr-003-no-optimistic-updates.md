@@ -65,7 +65,7 @@ const handleSend = async () => {
 
 - **Simpler Code**: ~50% less complexity in MessageInput component
 - **Fewer Bugs**: No race conditions or duplicate message issues
-- **Easier Testing**: Only need to test send success/failure, not optimistic states
+- **Easier Testing**: Only need to test send success/failure, not optimistic states (see [ADR-014: Testing Strategy](./adr-014-testing-strategy.md))
 - **Consistent Behavior**: All users see messages at same time
 - **Reliable State**: Database is always source of truth
 

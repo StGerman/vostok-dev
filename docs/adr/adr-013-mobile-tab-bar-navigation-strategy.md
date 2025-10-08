@@ -165,6 +165,8 @@ const moreMenuItems = [
 - **Accessibility**: Keyboard navigation through tabs and sheets
 - **Touch Targets**: All tabs meet 44px minimum requirement
 
+See [ADR-014: Testing Strategy](./adr-014-testing-strategy.md) for comprehensive testing patterns and implementation details.
+
 ## Related Decisions
 
 - [ADR-002: Mobile-First Responsive Strategy](./adr-002-mobile-first-responsive-strategy.md) - Provides Sheet navigation foundation for entity lists
