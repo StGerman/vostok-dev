@@ -1,4 +1,5 @@
 // See ADR-001 for UI framework choice - Shadcn UI component imports
+// See ADR-006 for component architecture patterns
 import ChatLayout from "~/components/chat/ChatLayout";
 import MessageList from "~/components/chat/MessageList";
 import MessageInput from "~/components/chat/MessageInput";
@@ -37,6 +38,7 @@ const ChannelsPage = () => {
 
   // See ADR-002 for mobile-first responsive strategy - channel selection closes mobile Sheet
   // See ADR-012 for slug-based routing - use channel slug instead of ID
+  // See ADR-013 for mobile tab bar navigation strategy extension
   const handleChannelSelect = channelSlug => {
     router.push(`/channels/${channelSlug}`);
   };

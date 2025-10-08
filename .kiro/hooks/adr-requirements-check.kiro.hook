@@ -1,0 +1,29 @@
+{
+  "enabled": true,
+  "name": "ADR Requirements Analysis",
+  "description": "Monitors changes to requirements documents, design files, and codebase to automatically suggest new Architecture Decision Records (ADRs) sorted by priority levels P0, P1, P2 based on impact and urgency",
+  "version": "1",
+  "when": {
+    "type": "userTriggered",
+    "patterns": [
+      "docs/**",
+      "requirements.md",
+      "tech.md",
+      "structure.md",
+      "product.md",
+      "UI_guidelines.md",
+      "quality_gates.md",
+      "RLS policies.md",
+      "ADR_guide.md",
+      "components/**",
+      "lib/**",
+      "pages/**",
+      "supabase/migrations/**",
+      "package.json"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Analyze the latest requirements and design documents against the current project codebase. Review the existing ADRs in docs/adr/ and identify gaps where new ADRs are needed. Consider:\n\n1. New technology decisions not covered by existing ADRs\n2. Business logic changes that affect multiple components\n3. Security or performance implications from recent changes\n4. Architecture patterns that need documentation\n5. Breaking changes or major refactoring decisions\n\nGenerate a prioritized list of suggested ADRs:\n- P0 (Critical): Security, breaking changes, core business logic\n- P1 (High): Performance, major features, technology stack changes  \n- P2 (Medium): Code organization, minor patterns, documentation gaps\n\nFor each suggested ADR, provide:\n- Proposed ADR title and number\n- Brief description of the decision needed\n- Why this ADR is necessary now\n- Priority level and justification\n- Key stakeholders/components affected\n\nFormat as a markdown list sorted by priority."
+  }
+}

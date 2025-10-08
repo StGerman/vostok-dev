@@ -1,9 +1,10 @@
 /**
- * @adr ADR-001, ADR-008, ADR-012
+ * @adr ADR-001, ADR-006, ADR-008, ADR-012, ADR-014
  * @requirement Shadcn UI authentication with slug-based routing
  *
  * Test suite for Shadcn-based authentication UI
  * Tests Requirements: 0 (slug routing), 2.1, 2.3, 3.1, 3.2, 3.3, 3.7
+ * See ADR-014 for comprehensive testing strategy implementation
  */
 
 import { render, screen, waitFor } from "@testing-library/react";

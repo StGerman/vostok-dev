@@ -46,6 +46,47 @@ We will implement a mobile-first responsive design using Shadcn Sheet component 
 - ❌ Poor desktop experience (wasted screen space)
 - ❌ Extra clicks required on desktop
 
+## Implementation Updates
+
+### Original Implementation (2024)
+Used Sheet component for mobile navigation with hamburger menu trigger.
+
+### Current Implementation (2025)
+Extended by [ADR-015: Unified Sidebar Navigation](./adr-015-unified-sidebar-navigation.md) to use Shadcn sidebar-07 component:
+
+**Mobile (<768px):**
+```jsx
+// Sidebar hidden by default, opens as overlay sheet
+<SidebarProvider>
+  <AppSidebar />
+  <SidebarInset>
+    <SidebarTrigger /> {/* Hamburger menu */}
+  </SidebarInset>
+</SidebarProvider>
+```
+
+**Desktop (≥768px):**
+```jsx
+// Sidebar visible by default, toggles expanded/icon-only
+<SidebarProvider>
+  <AppSidebar /> {/* Collapsible sidebar */}
+  <SidebarInset>
+    <SidebarTrigger /> {/* Toggle button */}
+  </SidebarInset>
+</SidebarProvider>
+```
+
+**Key Principles Maintained:**
+- ✅ Mobile-first responsive design
+- ✅ Sheet/overlay pattern for mobile
+- ✅ Persistent navigation for desktop
+- ✅ 768px breakpoint (Tailwind `md:`)
+
+**What Changed:**
+- Unified sidebar component replaces dual mobile/desktop navigation
+- Shadcn handles responsive logic automatically
+- No custom breakpoint logic needed
+
 ## Implementation Details
 
 ### Mobile (<768px)
@@ -117,7 +158,11 @@ We will implement a mobile-first responsive design using Shadcn Sheet component 
 
 - [ADR-001: UI Framework Choice](./adr-001-ui-framework-choice.md) - Shadcn Sheet component provides the mobile navigation foundation
 - [ADR-006: Component Architecture](./adr-006-component-architecture.md) - ChatLayout component implements this responsive strategy
+- [ADR-013: Mobile Tab Bar Navigation Strategy](./adr-013-mobile-tab-bar-navigation-strategy.md) - Extends this pattern for multi-context navigation (Superseded by ADR-015)
+- [ADR-015: Unified Sidebar Navigation](./adr-015-unified-sidebar-navigation.md) - Current implementation using sidebar-07
 
 ## Implementation
 
 This decision is implemented in the [Shadcn Chat UI specification](../../.kiro/specs/shadcn-chat-ui/), which rebuilds the chat interface following this mobile-first responsive approach.
+
+**Historical Extension**: [ADR-013](./adr-013-mobile-tab-bar-navigation-strategy.md) extended this Sheet-based navigation pattern to support multi-context applications (Chat, Docs, AI, More) while preserving the entity navigation benefits established here. This approach was superseded by [ADR-015: Unified Sidebar Navigation](./adr-015-unified-sidebar-navigation.md) in January 2025.
