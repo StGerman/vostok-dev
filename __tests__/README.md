@@ -21,6 +21,17 @@ This directory implements a comprehensive testing strategy for the real-time cha
 - ✅ User interaction patterns
 - ✅ Empty state handling
 
+### Mobile Tab Bar Tests (DEPRECATED - ADR-013 Superseded)
+
+**Note:** The following tests reference ADR-013 (Mobile Tab Bar Navigation Strategy), which has been superseded by [ADR-015: Unified Sidebar Navigation](../docs/adr/adr-015-unified-sidebar-navigation.md). These tests will be replaced with sidebar navigation tests during the migration.
+
+- `mobile-tab-bar-core-flows.test.js` - Tab switching and context management
+- `mobile-tab-bar-chat.test.js` - Chat context integration
+- `mobile-tab-bar-accessibility.test.js` - Keyboard navigation and ARIA
+- `mobile-tab-bar-mobile-verification.test.js` - Touch targets and responsive behavior
+
+**Migration Status:** Tests will be updated in sidebar migration implementation (see `.kiro/specs/sidebar-migration/`)
+
 ### Integration Tests
 
 - ✅ Workspace management and isolation

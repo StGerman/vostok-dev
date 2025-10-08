@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+~~Accepted~~ **Superseded by [ADR-015: Unified Sidebar Navigation](./adr-015-unified-sidebar-navigation.md)**
 
 ## Context
 
@@ -176,6 +176,22 @@ See [ADR-014: Testing Strategy](./adr-014-testing-strategy.md) for comprehensive
 ## Implementation
 
 This decision is implemented in the [Mobile Tab Bar specification](../../.kiro/specs/mobile-tab-bar/), which extends the existing chat interface with multi-context navigation while preserving the Sheet-based entity navigation from ADR-002.
+
+## Superseded By
+
+This decision has been superseded by [ADR-015: Unified Sidebar Navigation](./adr-015-unified-sidebar-navigation.md) as of January 2025.
+
+**Reason for Supersession:**
+- Bottom tab bar created dual navigation patterns (mobile tabs + desktop sidebar)
+- Shadcn sidebar-07 provides unified responsive navigation
+- 45% code reduction by consolidating navigation logic
+- Better desktop experience with collapsible sidebar
+- Simpler state management (no context switching)
+
+**Migration Path:**
+See [Sidebar Migration Specification](../../.kiro/specs/sidebar-migration/) for implementation details.
+
+**Date Superseded:** January 2025
 
 ## Compatibility with ADR-002
 

@@ -51,7 +51,7 @@
   - Focus indicators: visible 3px outline on focus-visible
   - _Requirements: 5.4_
   
-- [ ] 9. Mobile verification  
+- [x] 9. Mobile verification  
   - Touch targets: DevTools measure all buttons ≥44px
   - iOS safe areas: padding-bottom respects env(safe-area-inset-bottom)
   - Orientation: rotate device, tabs reflow without breaking
